@@ -103,6 +103,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/learning-materials/{material}/thumbnail', [\App\Http\Controllers\LearningMaterialDeliveryController::class, 'thumbnail'])->name('learning-materials.thumbnail');
     Route::get('/learning-materials/{material}/download', [\App\Http\Controllers\LearningMaterialDeliveryController::class, 'download'])->name('learning-materials.download');
     Route::post('/learning-materials/{material}/progress', [\App\Http\Controllers\LearningMaterialDeliveryController::class, 'saveProgress'])->name('learning-materials.progress');
+    Route::post('/learning-materials/chunks/upload', [\App\Http\Controllers\LearningMaterialDeliveryController::class, 'uploadChunk'])->name('learning-materials.chunks.upload');
     Route::get('/secure-material/{token}', [\App\Http\Controllers\LearningMaterialDeliveryController::class, 'openShareLink'])
         ->middleware('throttle:60,1')
         ->name('secure-material.show');

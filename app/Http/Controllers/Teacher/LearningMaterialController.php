@@ -74,13 +74,12 @@ class LearningMaterialController extends Controller
         abort_unless(in_array($type, [LearningMaterial::TYPE_VIDEO, LearningMaterial::TYPE_PDF], true), 422);
         abort_unless($this->service->canUpload($user, $type), 403, 'Uploading this material type is disabled for your account.');
 
-        $fileRules = ['required', 'file'];
+        $hasChunk = $request->filled('chunk_upload_id');
+        $fileRules = $hasChunk ? ['nullable', 'file'] : ['required', 'file'];
         if ($type === LearningMaterial::TYPE_VIDEO) {
             $fileRules[] = 'mimes:'.implode(',', LearningMaterialService::VIDEO_MIMES);
-            $fileRules[] = 'max:65536';
         } else {
             $fileRules[] = 'mimes:'.implode(',', LearningMaterialService::PDF_MIMES);
-            $fileRules[] = 'max:25600';
         }
 
         $data = $request->validate([
@@ -88,13 +87,26 @@ class LearningMaterialController extends Controller
             'description' => ['nullable', 'string', 'max:5000'],
             'material_type' => ['required', Rule::in([LearningMaterial::TYPE_VIDEO, LearningMaterial::TYPE_PDF])],
             'file' => $fileRules,
+            'chunk_upload_id' => ['nullable', 'string', 'min:8', 'max:64'],
+            'chunk_total' => ['nullable', 'required_with:chunk_upload_id', 'integer', 'min:1'],
+            'chunk_original_name' => ['nullable', 'required_with:chunk_upload_id', 'string', 'max:255'],
+            'chunk_mime_type' => ['nullable', 'string', 'max:120'],
             'thumbnail' => ['nullable', 'image', 'mimes:'.implode(',', LearningMaterialService::THUMB_MIMES), 'max:2048'],
             'category_id' => ['nullable', 'integer', 'exists:material_categories,id'],
             'course_subject_label' => ['nullable', 'string', 'max:160'],
             'status' => ['required', Rule::in([LearningMaterial::STATUS_ACTIVE, LearningMaterial::STATUS_INACTIVE])],
         ]);
 
-        $fileMeta = $this->service->storeUploadedFile($request->file('file'), $type);
+        $fileMeta = $hasChunk
+            ? $this->service->assembleChunks(
+                $user,
+                (string) $data['chunk_upload_id'],
+                (int) $data['chunk_total'],
+                (string) $data['chunk_original_name'],
+                $type,
+                $data['chunk_mime_type'] ?? null
+            )
+            : $this->service->storeUploadedFile($request->file('file'), $type);
         $thumbPath = $request->hasFile('thumbnail')
             ? $this->service->storeThumbnail($request->file('thumbnail'))
             : null;

@@ -57,8 +57,8 @@
 
             <div class="col-md-6">
                 <label class="form-label">{{ $material ? 'Replace File (optional)' : 'Upload File' }} @if(!$material)<span class="text-danger">*</span>@endif</label>
-                <input type="file" name="file" class="form-control" @if(!$material) required @endif>
-                <div class="form-text text-secondary">Videos up to 64 MB (server limit), PDFs up to 32 MB.</div>
+                <input type="file" name="file" id="materialFileInput" class="form-control" @if(!$material) required @endif>
+                <div class="form-text text-secondary">Supports large media files via automatic 5 MB chunked streaming upload (subject to server disk capacity).</div>
             </div>
 
             <div class="col-md-6">
@@ -120,6 +120,7 @@
             </button>
             <a href="{{ route('admin.learning-materials.index') }}" class="btn btn-outline-secondary">Cancel</a>
         </div>
+        @include('LearningMaterials._ChunkUploadScript', ['formId' => 'adminMaterialForm', 'fixedType' => $material?->material_type ?? ''])
     </form>
 </div>
 

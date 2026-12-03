@@ -142,3 +142,4 @@ The full codebase is structured into 5 isolated domains and 1 shared foundation 
 ## Learning Materials Capture Deterrent Note (2026-11-28)
 - **Browser-Based Screenshot/Recording Deterrents**: When `allow_download` is OFF, the LMS removes native browser download menus, disables right-click/PiP, overlays a user watermark, and activates a blackout shield on tab/window blur and common capture/print shortcuts. However, web browsers cannot 100% prevent OS-level screen recording tools or external cameras.
 - **PHP Upload Size Limits**: Default local `php.ini` (`upload_max_filesize=64M`, `post_max_size=64M`) caps video uploads at 64 MB unless raised in server configuration.
+- **Large Media Capacity Note (2026-12-03)**: Application-level `64 MB`/`25 MB` upload limits have been removed via 5 MB streaming chunks (`learning-materials.chunks.upload`); actual maximum file size depends on available server disk space and web-server/proxy request timeouts.

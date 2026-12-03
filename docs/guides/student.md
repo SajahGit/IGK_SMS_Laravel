@@ -92,3 +92,4 @@ Guardians have centralized visibility over all their registered children across 
 2. **Video Player**: Supports resume-from-last-position (`video_progress`), Continue Watching, playback speed (`0.5x–2.0x`), fullscreen, and volume. When download is OFF, native download menus are hidden and browser-side capture deterrents apply.
 3. **PDF Viewer**: Built-in PDF.js viewer with page navigation and zoom controls.
 4. **Notifications**: Click any bell notification to view its full details (`/notifications/{id}`) and jump to the related invoice, result, message, or material page.
+5. **Mandatory Full Video Viewing**: Videos play at normal `1.0x` speed with timeline seeking, scrubbing, and fast-forward disabled; Play, Pause, Volume, Fullscreen, and Resume from last saved position remain available.

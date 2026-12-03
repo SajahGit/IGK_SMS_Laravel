@@ -55,62 +55,42 @@
             <video id="lmsVideoPlayer"
                    class="w-100 d-block"
                    style="max-height: 70vh;"
-                   @if ($canDownload) controls @endif
                    preload="metadata"
                    playsinline
-                   @if (! $canDownload) controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false;" @endif
+                   controlsList="nodownload noplaybackrate"
+                   disablePictureInPicture
+                   @if (! $canDownload) oncontextmenu="return false;" @endif
                    @if ($material->thumbnail_path) poster="{{ route('learning-materials.thumbnail', $material) }}" @endif>
                 <source src="{{ route('learning-materials.stream', $material) }}" type="{{ $material->mime_type ?: 'video/mp4' }}">
                 Your browser does not support HTML5 video playback.
             </video>
         </div>
 
-        @if (! $canDownload)
-            {{-- Custom Video Controls (no browser download / PiP menu) --}}
-            <div class="d-flex flex-wrap align-items-center gap-2 mt-2 p-2 rounded bg-body-tertiary border" id="customVideoControls">
-                <button type="button" class="btn btn-sm btn-primary" id="customPlayBtn" title="Play / Pause">
-                    <i class="bi bi-play-fill" id="customPlayIcon"></i>
-                </button>
-                <span class="small text-secondary" id="customTimeLabel" style="min-width: 92px;">00:00 / 00:00</span>
-                <input type="range" class="form-range flex-grow-1" id="customSeekBar" min="0" max="100" value="0" step="0.1" style="min-width: 120px;">
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="customMuteBtn" title="Mute / Unmute">
-                    <i class="bi bi-volume-up-fill" id="customMuteIcon"></i>
-                </button>
-                <input type="range" class="form-range" id="customVolumeBar" min="0" max="1" step="0.05" value="1" style="width: 75px;">
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="customFullscreenBtn" title="Fullscreen">
-                    <i class="bi bi-arrows-fullscreen"></i>
-                </button>
+        {{-- Mandatory Full-Viewing Controls (no seeking / no scrubbing / no fast-forward) --}}
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2 p-2 rounded bg-body-tertiary border" id="customVideoControls">
+            <button type="button" class="btn btn-sm btn-primary" id="customPlayBtn" title="Play / Pause">
+                <i class="bi bi-play-fill" id="customPlayIcon"></i>
+            </button>
+            <span class="small text-secondary" id="customTimeLabel" style="min-width: 96px;">00:00 / 00:00</span>
+            <div class="progress flex-grow-1" style="height: 8px; min-width: 120px; pointer-events: none;" title="Seeking and skipping are disabled — full viewing required">
+                <div class="progress-bar bg-primary" id="watchProgressBar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
             </div>
-        @endif
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="customMuteBtn" title="Mute / Unmute">
+                <i class="bi bi-volume-up-fill" id="customMuteIcon"></i>
+            </button>
+            <input type="range" class="form-range" id="customVolumeBar" min="0" max="1" step="0.05" value="1" style="width: 75px;">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="customFullscreenBtn" title="Fullscreen">
+                <i class="bi bi-arrows-fullscreen"></i>
+            </button>
+        </div>
 
         <div id="videoError" class="alert alert-danger mt-3 d-none">
             Unable to load video stream. Please refresh or check your connection.
         </div>
 
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-            <div class="d-flex align-items-center gap-2">
-                <span class="small text-secondary">Speed:</span>
-                <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2"
-                            type="button"
-                            id="playbackSpeedBtn"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                        <i class="bi bi-speedometer2"></i>
-                        <span id="playbackSpeedLabel">1.0x</span>
-                    </button>
-                    <ul class="dropdown-menu shadow" aria-labelledby="playbackSpeedBtn">
-                        @foreach (['0.5' => '0.5x', '0.75' => '0.75x', '1' => '1.0x (Normal)', '1.25' => '1.25x', '1.5' => '1.5x', '2' => '2.0x'] as $rateVal => $rateText)
-                            <li>
-                                <button type="button"
-                                        class="dropdown-item speed-option {{ $rateVal === '1' ? 'active' : '' }}"
-                                        data-rate="{{ $rateVal }}">
-                                    {{ $rateText }}
-                                </button>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
+            <div class="small text-secondary">
+                <i class="bi bi-lock-fill me-1"></i>1.0x Normal Playback &bull; Seeking &amp; fast-forward disabled
             </div>
             <div class="small text-secondary" id="progressStatus">
                 @if ($progress?->completed)
@@ -160,9 +140,6 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const video = document.getElementById('lmsVideoPlayer');
-    const speedLabel = document.getElementById('playbackSpeedLabel');
-    const speedOptions = document.querySelectorAll('.speed-option');
-    let currentRate = 1;
     const loading = document.getElementById('videoLoading');
     const errorBox = document.getElementById('videoError');
     const progressStatus = document.getElementById('progressStatus');
@@ -170,38 +147,65 @@ document.addEventListener('DOMContentLoaded', () => {
     const startOverBtn = document.getElementById('startOverBtn');
     const resumePrompt = document.getElementById('resumePrompt');
     const savedPos = {{ (int) ($progress?->last_position ?? 0) }};
+    let maxWatchedPos = savedPos;
+    let isResettingSeek = false;
 
     if (resumeBtn) {
         resumeBtn.addEventListener('click', () => {
+            maxWatchedPos = savedPos;
+            isResettingSeek = true;
             video.currentTime = savedPos;
+            setTimeout(() => { isResettingSeek = false; }, 100);
             video.play();
             resumePrompt?.remove();
         });
     }
     if (startOverBtn) {
         startOverBtn.addEventListener('click', () => {
+            maxWatchedPos = 0;
+            isResettingSeek = true;
             video.currentTime = 0;
+            setTimeout(() => { isResettingSeek = false; }, 100);
             video.play();
             resumePrompt?.remove();
         });
     }
 
-    const applyPlaybackSpeed = () => {
-        if (!Number.isNaN(currentRate) && video.playbackRate !== currentRate) {
-            video.playbackRate = currentRate;
+    // Lock playback speed strictly to 1.0x (no fast-forward)
+    const enforceNormalSpeed = () => {
+        if (video.playbackRate !== 1) {
+            video.playbackRate = 1;
+        }
+        if (video.defaultPlaybackRate !== 1) {
+            video.defaultPlaybackRate = 1;
         }
     };
-    speedOptions.forEach(btn => {
-        btn.addEventListener('click', () => {
-            currentRate = parseFloat(btn.dataset.rate || '1');
-            speedLabel.textContent = currentRate + 'x';
-            speedOptions.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            applyPlaybackSpeed();
-        });
+    video.addEventListener('loadedmetadata', enforceNormalSpeed);
+    video.addEventListener('play', enforceNormalSpeed);
+    video.addEventListener('ratechange', enforceNormalSpeed);
+
+    // Strictly disable seeking / scrubbing / skipping forward or jumping timestamps
+    video.addEventListener('seeking', () => {
+        if (isResettingSeek) return;
+        if (Math.abs(video.currentTime - maxWatchedPos) > 0.5) {
+            isResettingSeek = true;
+            video.currentTime = maxWatchedPos;
+            setTimeout(() => { isResettingSeek = false; }, 80);
+        }
     });
-    video.addEventListener('loadedmetadata', applyPlaybackSpeed);
-    video.addEventListener('play', applyPlaybackSpeed);
+
+    // Block keyboard seeking & fast-forward shortcuts
+    document.addEventListener('keydown', (e) => {
+        const tag = (e.target?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        const k = (e.key || '').toLowerCase();
+        if (
+            ['arrowleft', 'arrowright', 'home', 'end', 'j', 'l', 'mediafastforward', 'mediatracknext', 'mediarewind'].includes(k) ||
+            /^[0-9]$/.test(k)
+        ) {
+            e.preventDefault();
+        }
+    });
 
     video.addEventListener('waiting', () => loading.classList.remove('d-none'));
     video.addEventListener('playing', () => loading.classList.add('d-none'));
@@ -237,10 +241,10 @@ document.addEventListener('DOMContentLoaded', () => {
     video.addEventListener('pause', () => saveProgress(false));
     video.addEventListener('ended', () => saveProgress(true));
 
-    // Custom controls when download is restricted
+    // Mandatory full-viewing controls (no seeking)
     const playBtn = document.getElementById('customPlayBtn');
     const playIcon = document.getElementById('customPlayIcon');
-    const seekBar = document.getElementById('customSeekBar');
+    const watchProgressBar = document.getElementById('watchProgressBar');
     const timeLabel = document.getElementById('customTimeLabel');
     const muteBtn = document.getElementById('customMuteBtn');
     const muteIcon = document.getElementById('customMuteIcon');
@@ -262,18 +266,24 @@ document.addEventListener('DOMContentLoaded', () => {
         video.addEventListener('play', () => { playIcon.className = 'bi bi-pause-fill'; });
         video.addEventListener('pause', () => { playIcon.className = 'bi bi-play-fill'; });
         video.addEventListener('timeupdate', () => {
-            if (video.duration > 0) {
-                seekBar.value = (video.currentTime / video.duration) * 100;
+            if (!isResettingSeek) {
+                if (video.currentTime > maxWatchedPos + 2.5) {
+                    isResettingSeek = true;
+                    video.currentTime = maxWatchedPos;
+                    setTimeout(() => { isResettingSeek = false; }, 80);
+                } else if (video.currentTime > maxWatchedPos) {
+                    maxWatchedPos = video.currentTime;
+                }
+            }
+            if (video.duration > 0 && watchProgressBar) {
+                const pct = Math.min(100, (video.currentTime / video.duration) * 100);
+                watchProgressBar.style.width = pct.toFixed(1) + '%';
+                watchProgressBar.setAttribute('aria-valuenow', pct.toFixed(0));
             }
             timeLabel.textContent = fmtTime(video.currentTime) + ' / ' + fmtTime(video.duration);
         });
         video.addEventListener('loadedmetadata', () => {
             timeLabel.textContent = fmtTime(video.currentTime) + ' / ' + fmtTime(video.duration);
-        });
-        seekBar.addEventListener('input', () => {
-            if (video.duration > 0) {
-                video.currentTime = (parseFloat(seekBar.value) / 100) * video.duration;
-            }
         });
         muteBtn.addEventListener('click', () => {
             video.muted = !video.muted;

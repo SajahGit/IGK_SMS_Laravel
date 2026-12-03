@@ -188,3 +188,5 @@
 - [ ] **Teacher Restrictions**: Verify permitted teacher uploads appear in the Common Library, while other teachers' materials and Admin download/expiry controls cannot be modified.
 - [ ] **Student Player & PDF Viewer**: Verify video resume prompt, speed dropdown (`0.5x–2.0x`), custom controls when download is OFF, and PDF.js page/zoom controls.
 - [ ] **Notifications**: Trigger an invoice/payment/material notification, click it in the top-bar bell dropdown, verify `/notifications/{id}` opens, and verify **Open Related Page** navigates on the active host.
+- [ ] **Mandatory Full Video Viewing**: Open a video in `/learning-materials/{id}/view` and confirm Play/Pause/Volume/Fullscreen work, while timeline seeking, scrubbing, keyboard skipping, and playback speed changes (`>1.0x`) are disabled.
+- [ ] **Chunked Large-File Upload**: Upload a media file larger than 5 MB in `/admin/learning-materials/create` or `/teacher/learning-materials/create` and verify the 5 MB chunked progress bar completes and assembles the file in `storage/app/private`.

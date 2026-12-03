@@ -21,3 +21,4 @@ Targeted PHPUnit feature suites verified the following modules on 2026-11-25:
 - **Automated Verification (`php vendor/bin/phpunit`):**
   - `LearningMaterialsModuleTest`, `NotificationViewTest`, `RoleLoginVerificationTest`, `FinanceEndToEndWorkflowTest`, `FinanceInvoiceWorkflowTest`, `Phase4FinanceModuleTest`, `AccountantFinanceAccessTest`, `AccountingReportTest`, `ReportsParityTest`: **68 tests, 625 assertions passed**.
   - Earlier 8-suite finance baseline (`ConcurrentPaymentsTest` included): **52 tests, 317 assertions, 1 skipped** (SQLite concurrency lock test).
+- **2026-12-03 Mandatory Viewing & Chunked Upload Verification**: `LearningMaterialsModuleTest` (**6 tests, 96 assertions passed**) verifying read-only watch bar, anti-skip `saveProgress()` clamping, 3-part chunked upload assembly, and full-viewing completion.

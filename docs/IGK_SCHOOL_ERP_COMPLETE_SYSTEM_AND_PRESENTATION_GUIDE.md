@@ -827,3 +827,4 @@ The platform has achieved 100% resolution across all major blockers, audited und
 ## 2026-11-28 Module & Synchronization Addendum
 - **Secure Video & PDF Learning Materials**: Added Common Learning Materials Library across Admin, Teacher, and Student portals with private storage, Range `206` streaming, PDF.js viewer, `allow_download` enforcement, non-destructive expiry, SHA-256 `/secure-material/{token}` links, and bulk Video/PDF access controls.
 - **Notifications & Finance Sync**: Added `/notifications` + `/notifications/{notification}` detail view with host-independent role-aware links, Guardian notifications on invoice issue & payment receipt, and excluded `cancelled`/`draft` invoices from `StudentController@show` `invoicesSummary`.
+- **2026-12-03 Mandatory Viewing & Chunked Uploads**: Enforced `1.0x` non-seeking video playback with monotonic server-side progress validation and 5 MB streaming chunked uploads for large media files.

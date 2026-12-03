@@ -322,3 +322,4 @@ The shared dropdown component covers regular role, campus, and status selects an
 3. **Member & Bulk Access**: Grant or revoke **Video Access** (`lms_video_access`), **PDF Access** (`lms_pdf_access`), and **Upload Permission** (`lms_can_upload_materials`) individually or in bulk by **Selected Checkboxes**, **Role**, **Student Class**, or **All Members** with live search-as-you-type.
 4. **Secure Share Links & Logs**: Generate and revoke `/secure-material/{token}` links, review most-viewed items, and audit `material_access_logs`.
 5. **Notifications (`/notifications`)**: Clicking any top-bar notification opens its detail page (`/notifications/{id}`) and resolves the related page link on the active host.
+6. **Large Media Uploads**: Artificial 64 MB / 25 MB validation caps were removed; files larger than 5 MB automatically upload in 5 MB streaming chunks with live progress and retry support (bounded by server disk capacity).

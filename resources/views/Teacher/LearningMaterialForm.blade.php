@@ -26,7 +26,8 @@
 <div class="glass-card p-4">
     <form method="POST"
           action="{{ $material ? route('teacher.learning-materials.update', $material) : route('teacher.learning-materials.store') }}"
-          enctype="multipart/form-data">
+          enctype="multipart/form-data"
+          id="teacherMaterialForm">
         @csrf
         @if ($material)
             @method('PUT')
@@ -42,7 +43,7 @@
                 @if ($material)
                     <input type="text" class="form-control" value="{{ strtoupper($material->material_type) }}" disabled>
                 @else
-                    <select name="material_type" class="form-select" required>
+                    <select name="material_type" id="materialTypeSelect" class="form-select" required>
                         @if ($canUploadVideo)
                             <option value="video" @selected(old('material_type') === 'video')>Video</option>
                         @endif
@@ -61,7 +62,8 @@
             @if (! $material)
                 <div class="col-md-6">
                     <label class="form-label">File <span class="text-danger">*</span></label>
-                    <input type="file" name="file" class="form-control" required>
+                    <input type="file" name="file" id="materialFileInput" class="form-control" required>
+                    <div class="form-text text-secondary">Supports large media files via automatic 5 MB chunked streaming upload (subject to server disk capacity).</div>
                 </div>
             @endif
 
@@ -98,6 +100,7 @@
             <button type="submit" class="btn btn-primary">{{ $material ? 'Save Changes' : 'Upload Material' }}</button>
             <a href="{{ route('teacher.learning-materials.index') }}" class="btn btn-outline-secondary">Cancel</a>
         </div>
+        @include('LearningMaterials._ChunkUploadScript', ['formId' => 'teacherMaterialForm', 'fixedType' => $material?->material_type ?? ''])
     </form>
 </div>
 @endsection

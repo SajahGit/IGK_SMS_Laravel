@@ -210,3 +210,5 @@ The platform enforces strict administrative multi-factor security:
 | Expiry Policy | Setting `expiry_enabled` / `expires_at` or triggering `expire-now` blocks non-admin library & share-link access (`410`/`403`) **without** deleting the underlying file or DB record |
 | Share Links | Cryptographically random token stored as SHA-256 `token_hash`; `/secure-material/{token}` always enforces login, active account, type permission, non-revoked, and non-expired checks |
 | Notifications | `NotificationController::resolveActionUrl()` normalizes stored URLs to the current host and routes by notification class + user role; `SendInvoiceIssuedNotification` and `SendPaymentReceivedNotification` notify both student and guardian |
+| Mandatory Video Viewing | Custom non-seeking player (`#watchProgressBar`), `playbackRate = 1` locked, keyboard-skip blocked, and `saveProgress()` server-side monotonic position clamping |
+| Large Media Uploads | Artificial `max:65536`/`max:25600` validation limits removed; 5 MB streaming chunked upload (`storeChunk` / `assembleChunks`) with `stream_copy_to_stream` |

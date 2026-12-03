@@ -2143,5 +2143,13 @@
   <li><strong>Finance &amp; Guardian Synchronization:</strong> <code>InstitutionAdmin\StudentController@show</code> excludes <code>cancelled</code> and <code>draft</code> invoices from <code>invoicesSummary</code>; <code>SendInvoiceIssuedNotification</code> and <code>SendPaymentReceivedNotification</code> notify both students and linked guardians.</li>
   <li><strong>Verification:</strong> 68 PHPUnit tests (625 assertions) passed across Learning Materials, Notifications, Roles, and Finance suites.</li>
 </ul>
+
+<hr style="margin-top: 20px; border: 0; border-top: 1px solid #cbd5e1;">
+<h2>2026-12-03 Mandatory Full Video Viewing &amp; Chunked Large-File Upload Addendum</h2>
+<ul>
+  <li><strong>Mandatory Full Video Viewing:</strong> Removed timeline seeking/scrubbing and fast-forward (<code>playbackRate</code> locked at <code>1.0x</code>, read-only <code>#watchProgressBar</code>, keyboard skip shortcuts blocked, and <code>LearningMaterialDeliveryController::saveProgress()</code> server-side monotonic position clamping).</li>
+  <li><strong>Unlimited Media Size (Chunked Streaming):</strong> Removed artificial <code>max:65536</code>/<code>max:25600</code> Laravel validation caps and implemented 5 MB streaming chunked uploads (<code>POST /learning-materials/chunks/upload</code>, <code>LearningMaterialService::storeChunk()</code>, <code>assembleChunks()</code>, and <code>_ChunkUploadScript.blade.php</code>) using <code>stream_copy_to_stream()</code> for low memory usage (bounded by server disk capacity and proxy timeouts).</li>
+  <li><strong>Verification:</strong> <code>LearningMaterialsModuleTest</code> passed (<strong>6 tests, 96 assertions</strong>).</li>
+</ul>
 </body>
 </html>

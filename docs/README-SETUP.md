@@ -216,3 +216,4 @@ Module பிரிவு [IGK_ERP_TEAM_MODULE_OWNERSHIP_MATRIX.md](./IGK_ERP_TE
 - **Compact Demo Data (Fast Minimal Dataset):** `php artisan migrate:fresh --seed --seeder=CompactDemoSeeder`.
 - **Session Lifetime:** `.env` uses `SESSION_LIFETIME=480` (8 hours) with graceful `419` / `TokenMismatchException` redirect handling in `bootstrap/app.php`.
 - **Private Media Storage:** Learning materials (videos, PDFs, thumbnails) are stored on Laravel's `local` disk (`storage/app/private`) and served exclusively via authenticated controller routes.
+- **Large Media Chunked Uploads**: Files over 5 MB are automatically sliced into 5 MB chunks (`POST /learning-materials/chunks/upload`) and assembled via low-memory file streams (`stream_copy_to_stream`). Maximum upload capacity depends only on server disk space, `max_execution_time`, and reverse-proxy timeouts (each chunk stays within PHP's `64M` `post_max_size`).

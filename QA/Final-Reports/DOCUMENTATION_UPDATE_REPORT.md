@@ -14,3 +14,4 @@ The update does not claim that every authenticated page or all eight role-specif
 ## 2026-11-28 Documentation & PDF Sync Update
 - Updated `README.md`, `docs/README.md`, `docs/README-SETUP.md`, `docs/architecture.md`, `docs/guides/{admin,teacher,student}.md`, `docs/TEAM/*.md`, `docs/IGK_SCHOOL_ERP_COMPLETE_SYSTEM_AND_PRESENTATION_GUIDE.md`, `docs/IGK_SCHOOL_ERP_MANUAL_FUNCTIONAL_TEST_CHECKLIST.md`, `docs/known-issues.md`, and `QA/` reports.
 - Regenerated `docs/IGK_ERP_COMPLETE_SYSTEM_DOCUMENTATION.pdf` and `docs/IGK_ERP_MODULES_AND_LOGICS_MASTER_REFERENCE.pdf`.
+- **2026-12-03 Update**: Documented mandatory full video viewing (anti-seek/no fast-forward) and 5 MB streaming chunked large-file uploads across `README.md`, `docs/`, `QA/`, HTML handbooks, and regenerated PDFs.

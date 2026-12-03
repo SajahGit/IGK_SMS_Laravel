@@ -412,4 +412,117 @@ class LearningMaterialService
             $relativeUrl
         ));
     }
+
+    /**
+     * Store one uploaded file chunk privately using streaming I/O (low memory).
+     */
+    public function storeChunk(User $user, string $uploadId, int $chunkIndex, int $totalChunks, UploadedFile $chunk): array
+    {
+        $safeId = preg_replace('/[^a-zA-Z0-9\-]/', '', $uploadId);
+        abort_unless(strlen($safeId) >= 8, 422, 'Invalid upload identifier.');
+
+        $chunkDir = "learning_materials/chunks/{$user->id}/{$safeId}";
+        Storage::disk('local')->makeDirectory($chunkDir);
+        $partPath = "{$chunkDir}/part_{$chunkIndex}";
+        $fullPartPath = Storage::disk('local')->path($partPath);
+
+        $in = fopen($chunk->getRealPath(), 'rb');
+        $out = fopen($fullPartPath, 'wb');
+        if (! $in || ! $out) {
+            if (is_resource($in)) {
+                fclose($in);
+            }
+            if (is_resource($out)) {
+                fclose($out);
+            }
+            abort(500, 'Failed to write upload chunk.');
+        }
+
+        try {
+            stream_copy_to_stream($in, $out);
+        } finally {
+            fclose($in);
+            fclose($out);
+        }
+
+        return [
+            'chunk_index' => $chunkIndex,
+            'total_chunks' => $totalChunks,
+            'stored' => true,
+        ];
+    }
+
+    /**
+     * Assemble all uploaded chunks into a single private media file without loading into memory.
+     *
+     * @return array{storage_path: string, original_name: string, mime_type: string, file_size: int}
+     */
+    public function assembleChunks(
+        User $user,
+        string $uploadId,
+        int $totalChunks,
+        string $originalName,
+        string $materialType,
+        ?string $mimeType = null
+    ): array {
+        $safeId = preg_replace('/[^a-zA-Z0-9\-]/', '', $uploadId);
+        $chunkDir = "learning_materials/chunks/{$user->id}/{$safeId}";
+
+        $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+        $allowedExts = $materialType === LearningMaterial::TYPE_VIDEO ? self::VIDEO_MIMES : self::PDF_MIMES;
+        if (! in_array($ext, $allowedExts, true)) {
+            Storage::disk('local')->deleteDirectory($chunkDir);
+            abort(422, 'Unsupported file format for '.$materialType.'.');
+        }
+
+        $folder = $materialType === LearningMaterial::TYPE_VIDEO
+            ? 'learning_materials/videos'
+            : 'learning_materials/pdfs';
+        Storage::disk('local')->makeDirectory($folder);
+
+        $targetFilename = Str::uuid()->toString().'.'.$ext;
+        $storagePath = "{$folder}/{$targetFilename}";
+        $fullTargetPath = Storage::disk('local')->path($storagePath);
+
+        $out = fopen($fullTargetPath, 'wb');
+        if (! $out) {
+            abort(500, 'Unable to open target media file.');
+        }
+
+        try {
+            for ($i = 0; $i < $totalChunks; $i++) {
+                $partRel = "{$chunkDir}/part_{$i}";
+                if (! Storage::disk('local')->exists($partRel)) {
+                    throw new \RuntimeException("Missing upload chunk {$i}.");
+                }
+                $partFull = Storage::disk('local')->path($partRel);
+                $in = fopen($partFull, 'rb');
+                if (! $in) {
+                    throw new \RuntimeException("Unable to read upload chunk {$i}.");
+                }
+                try {
+                    stream_copy_to_stream($in, $out);
+                } finally {
+                    fclose($in);
+                }
+            }
+        } catch (\Throwable $e) {
+            fclose($out);
+            Storage::disk('local')->delete($storagePath);
+            throw $e;
+        }
+        fclose($out);
+
+        Storage::disk('local')->deleteDirectory($chunkDir);
+
+        $detectedMime = $mimeType ?: ($materialType === LearningMaterial::TYPE_VIDEO ? 'video/mp4' : 'application/pdf');
+        $fileSize = (int) filesize($fullTargetPath);
+
+        return [
+            'storage_path' => $storagePath,
+            'original_name' => basename($originalName),
+            'mime_type' => $detectedMime,
+            'file_size' => $fileSize,
+        ];
+    }
 }

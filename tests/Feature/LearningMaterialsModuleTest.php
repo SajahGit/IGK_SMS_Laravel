@@ -189,7 +189,10 @@ class LearningMaterialsModuleTest extends TestCase
             ->assertSee('Sample Streaming Video');
 
         $this->actingAs($student)->get(route('learning-materials.view', $video))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('watchProgressBar')
+            ->assertDontSee('customSeekBar')
+            ->assertDontSee('playbackSpeedBtn');
 
         // HTTP Range 206 Partial Content streaming check
         $rangeResponse = $this->actingAs($student)
@@ -201,17 +204,21 @@ class LearningMaterialsModuleTest extends TestCase
         // Download blocked when allow_download is OFF
         $this->actingAs($student)->get(route('learning-materials.download', $video))->assertForbidden();
 
-        // Save playback progress
+        // Anti-skip: jumping straight to 120s on fresh watch clamps to 30s
         $this->actingAs($student)->postJson(route('learning-materials.progress', $video), [
             'last_position' => 120,
             'duration' => 300,
+            'completed' => true,
+        ])->assertOk()->assertJson([
+            'saved' => true,
+            'last_position' => 30,
             'completed' => false,
-        ])->assertOk()->assertJson(['saved' => true]);
+        ]);
 
         $this->assertDatabaseHas('video_progress', [
             'material_id' => $video->id,
             'user_id' => $student->id,
-            'last_position' => 120,
+            'last_position' => 30,
             'completed' => false,
         ]);
 
@@ -378,5 +385,62 @@ class LearningMaterialsModuleTest extends TestCase
         $this->actingAs($videoOnlyStudent)->get(route('learning-materials.view', $video))->assertOk();
         $this->actingAs($videoOnlyStudent)->get(route('learning-materials.view', $pdf))->assertForbidden();
         $this->actingAs($videoOnlyStudent)->get(route('learning-materials.stream', $pdf))->assertForbidden();
+    }
+
+    public function test_chunked_large_file_upload_and_mandatory_full_viewing_completion(): void
+    {
+        Storage::fake('local');
+        $admin = $this->makeUser('Institution Admin');
+        $student = $this->makeUser('Student');
+
+        // Student cannot upload chunks
+        $this->actingAs($student)->postJson(route('learning-materials.chunks.upload'), [
+            'upload_id' => 'chunk-test-1234',
+            'chunk_index' => 0,
+            'total_chunks' => 1,
+            'material_type' => 'video',
+            'chunk' => UploadedFile::fake()->createWithContent('part0', 'abc'),
+        ])->assertForbidden();
+
+        // Admin uploads 3 chunks and assembles into a single private video
+        $uploadId = 'chunk-uuid-987654';
+        $parts = ['PART_ONE_', 'PART_TWO_', 'PART_THREE'];
+        foreach ($parts as $idx => $content) {
+            $this->actingAs($admin)->postJson(route('learning-materials.chunks.upload'), [
+                'upload_id' => $uploadId,
+                'chunk_index' => $idx,
+                'total_chunks' => 3,
+                'material_type' => 'video',
+                'chunk' => UploadedFile::fake()->createWithContent("part_{$idx}", $content),
+            ])->assertOk()->assertJson(['stored' => true, 'chunk_index' => $idx]);
+        }
+
+        $this->actingAs($admin)->post(route('admin.learning-materials.store'), [
+            'title' => 'Chunked Large Lecture',
+            'material_type' => 'video',
+            'chunk_upload_id' => $uploadId,
+            'chunk_total' => 3,
+            'chunk_original_name' => 'large-lecture.mp4',
+            'chunk_mime_type' => 'video/mp4',
+            'visibility' => 'library',
+            'status' => 'active',
+        ])->assertRedirect(route('admin.learning-materials.index'));
+
+        $material = LearningMaterial::where('title', 'Chunked Large Lecture')->firstOrFail();
+        $this->assertSame(strlen(implode('', $parts)), $material->file_size);
+        Storage::disk('local')->assertExists($material->storage_path);
+        $this->assertSame(implode('', $parts), Storage::disk('local')->get($material->storage_path));
+        Storage::disk('local')->assertMissing("learning_materials/chunks/{$admin->id}/{$uploadId}/part_0");
+
+        // Mandatory full-viewing completion when reaching end of a 25s video
+        $this->actingAs($student)->postJson(route('learning-materials.progress', $material), [
+            'last_position' => 25,
+            'duration' => 25,
+            'completed' => true,
+        ])->assertOk()->assertJson([
+            'saved' => true,
+            'last_position' => 25,
+            'completed' => true,
+        ]);
     }
 }

@@ -160,7 +160,16 @@ class LearningMaterialController extends Controller
         abort_unless($request->user()->isAdmin(), 403);
 
         $data = $this->validateMaterial($request, true);
-        $fileMeta = $this->service->storeUploadedFile($request->file('file'), $data['material_type']);
+        $fileMeta = $request->filled('chunk_upload_id')
+            ? $this->service->assembleChunks(
+                $request->user(),
+                (string) $data['chunk_upload_id'],
+                (int) $data['chunk_total'],
+                (string) $data['chunk_original_name'],
+                $data['material_type'],
+                $data['chunk_mime_type'] ?? null
+            )
+            : $this->service->storeUploadedFile($request->file('file'), $data['material_type']);
         $thumbPath = $request->hasFile('thumbnail')
             ? $this->service->storeThumbnail($request->file('thumbnail'))
             : null;
@@ -226,7 +235,18 @@ class LearningMaterialController extends Controller
         ];
 
         $oldPaths = [];
-        if ($request->hasFile('file')) {
+        if ($request->filled('chunk_upload_id')) {
+            $oldPaths[] = $material->storage_path;
+            $fileMeta = $this->service->assembleChunks(
+                $request->user(),
+                (string) $data['chunk_upload_id'],
+                (int) $data['chunk_total'],
+                (string) $data['chunk_original_name'],
+                $material->material_type,
+                $data['chunk_mime_type'] ?? null
+            );
+            $updates = array_merge($updates, $fileMeta);
+        } elseif ($request->hasFile('file')) {
             $oldPaths[] = $material->storage_path;
             $fileMeta = $this->service->storeUploadedFile($request->file('file'), $material->material_type);
             $updates = array_merge($updates, $fileMeta);
@@ -476,13 +496,12 @@ class LearningMaterialController extends Controller
             ? (string) $request->input('material_type')
             : ($existing?->material_type ?? 'pdf');
 
-        $fileRules = $isCreate ? ['required', 'file'] : ['nullable', 'file'];
+        $hasChunk = $request->filled('chunk_upload_id');
+        $fileRules = ($isCreate && ! $hasChunk) ? ['required', 'file'] : ['nullable', 'file'];
         if ($type === LearningMaterial::TYPE_VIDEO) {
             $fileRules[] = 'mimes:'.implode(',', LearningMaterialService::VIDEO_MIMES);
-            $fileRules[] = 'max:65536';
         } else {
             $fileRules[] = 'mimes:'.implode(',', LearningMaterialService::PDF_MIMES);
-            $fileRules[] = 'max:25600';
         }
 
         return $request->validate([
@@ -490,6 +509,10 @@ class LearningMaterialController extends Controller
             'description' => ['nullable', 'string', 'max:5000'],
             'material_type' => $isCreate ? ['required', Rule::in([LearningMaterial::TYPE_VIDEO, LearningMaterial::TYPE_PDF])] : ['nullable'],
             'file' => $fileRules,
+            'chunk_upload_id' => ['nullable', 'string', 'min:8', 'max:64'],
+            'chunk_total' => ['nullable', 'required_with:chunk_upload_id', 'integer', 'min:1'],
+            'chunk_original_name' => ['nullable', 'required_with:chunk_upload_id', 'string', 'max:255'],
+            'chunk_mime_type' => ['nullable', 'string', 'max:120'],
             'thumbnail' => ['nullable', 'image', 'mimes:'.implode(',', LearningMaterialService::THUMB_MIMES), 'max:2048'],
             'category_id' => ['nullable', 'integer', 'exists:material_categories,id'],
             'course_subject_label' => ['nullable', 'string', 'max:160'],

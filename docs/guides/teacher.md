@@ -66,3 +66,4 @@ Open **Timetable** to inspect your active weekly class slots, period timings, an
 1. When enabled by Admin (`teacher_uploads`, `teacher_video_uploads`, `teacher_pdf_uploads`, and per-user `lms_can_upload_materials`), upload videos and PDFs directly to the Common Learning Materials Library.
 2. Edit or delete your own uploaded materials and generate/revoke secure `/secure-material/{token}` share links.
 3. Admin-controlled download restrictions (`allow_download`) and expiry policies cannot be overridden by teachers.
+4. **Large Media Uploads**: Files larger than 5 MB automatically upload in 5 MB streaming chunks with a live progress bar (subject to server disk capacity).

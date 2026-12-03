@@ -72,9 +72,34 @@ class LearningMaterialDeliveryController extends Controller
             'completed' => ['nullable', 'boolean'],
         ]);
 
-        $duration = (int) ($data['duration'] ?? 0);
-        $position = (int) $data['last_position'];
-        $completed = (bool) ($data['completed'] ?? ($duration > 0 && $position >= max(1, $duration - 5)));
+        $existing = VideoProgress::where('material_id', $material->id)
+            ->where('user_id', $user->id)
+            ->first();
+
+        $duration = (int) ($data['duration'] ?? $existing?->duration ?? 0);
+        $requestedPos = (int) $data['last_position'];
+
+        // Anti-skip enforcement: prevent jumping far ahead of previously verified position
+        if ($existing) {
+            $elapsedSeconds = max(1, (int) now()->diffInSeconds($existing->updated_at ?? now(), true));
+            $maxAllowed = $existing->last_position + max(30, (int) ceil($elapsedSeconds * 1.25) + 15);
+            $position = min($requestedPos, $maxAllowed);
+            // Keep monotonic highest watched position unless user explicitly restarted from 0
+            if ($requestedPos > 0 && $position < $existing->last_position) {
+                $position = $existing->last_position;
+            }
+        } else {
+            // Fresh watch: allow initial sync up to 30s
+            $position = min($requestedPos, 30);
+        }
+
+        if ($duration > 0) {
+            $position = min($position, $duration);
+        }
+
+        $alreadyCompleted = (bool) ($existing?->completed ?? false);
+        $reachedEnd = $duration > 0 && $position >= max(1, $duration - 5);
+        $completed = $alreadyCompleted || $reachedEnd;
 
         $progress = VideoProgress::updateOrCreate(
             ['material_id' => $material->id, 'user_id' => $user->id],
@@ -91,6 +116,34 @@ class LearningMaterialDeliveryController extends Controller
             'last_position' => $progress->last_position,
             'completed' => $progress->completed,
         ]);
+    }
+
+    public function uploadChunk(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $type = (string) $request->input('material_type');
+        abort_unless(in_array($type, [LearningMaterial::TYPE_VIDEO, LearningMaterial::TYPE_PDF], true), 422);
+        abort_unless($this->service->canUpload($user, $type), 403, 'Uploading this material type is disabled for your account.');
+
+        $data = $request->validate([
+            'upload_id' => ['required', 'string', 'min:8', 'max:64'],
+            'chunk_index' => ['required', 'integer', 'min:0'],
+            'total_chunks' => ['required', 'integer', 'min:1'],
+            'material_type' => ['required', 'in:video,pdf'],
+            'chunk' => ['required', 'file'],
+        ]);
+
+        abort_unless((int) $data['chunk_index'] < (int) $data['total_chunks'], 422, 'Invalid chunk index.');
+
+        $result = $this->service->storeChunk(
+            $user,
+            $data['upload_id'],
+            (int) $data['chunk_index'],
+            (int) $data['total_chunks'],
+            $request->file('chunk')
+        );
+
+        return response()->json($result);
     }
 
     public function openShareLink(Request $request, string $token): Response|View
