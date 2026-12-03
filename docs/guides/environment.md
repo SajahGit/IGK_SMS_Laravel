@@ -64,3 +64,8 @@ The checked workspace `.env` selected local MySQL `127.0.0.1:3306/school_managem
 ## Sensitive configuration
 
 Document variable names and purpose, never secret values. If an actual credential was committed or shared, rotate it and remove it from tracked files/history using the repository's approved secret-response process.
+
+## Learning Materials & Session Environment Notes (2026-12-03)
+- `SESSION_LIFETIME=480` (8 hours) is recommended in `.env`, paired with graceful `419` / `TokenMismatchException` redirect handling in `bootstrap/app.php`.
+- Uploaded learning materials (videos, PDFs, thumbnails) are stored privately under `storage/app/private/learning_materials` via `Storage::disk('local')`.
+- Chunked uploads slice files >5 MB into 5 MB chunks (`POST /learning-materials/chunks/upload`) so standard `post_max_size=64M` / Nginx `8M` limits are respected.

@@ -205,3 +205,13 @@ Use these accounts to sign in and test your respective areas:
 - [ ] Feature test suites pass 100% (`php vendor/bin/phpunit`).
 - [ ] Vite frontend build passes with 0 errors (`npm run build`).
 - [ ] Changes pushed to `origin/develop`.
+
+## 2026-12-03 Pull & Run Note for Collaborators
+After pulling `develop`:
+```bash
+git pull origin develop
+php artisan migrate
+php artisan config:clear
+php artisan serve
+```
+*(Run `php artisan db:seed --class=LearningMaterialsDemoSeeder` if you want the 2 sample Learning Materials without resetting your database.)*

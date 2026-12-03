@@ -164,3 +164,7 @@ After installation, confirm:
 | Storage link broken | Run `php artisan storage:link` |
 | Migration fails | Ensure database exists and credentials are correct |
 | Permission denied on storage/ | `chmod -R 775 storage bootstrap/cache` |
+
+## Learning Materials & Compact Seeding Notes (2026-12-03)
+- After `git pull`, run `php artisan migrate` to apply `2026_11_26_100000_create_learning_materials_tables` and `2026_11_26_110000_add_video_pdf_access_to_users_table`.
+- For a fast minimal local dataset, run `php artisan migrate:fresh --seed --seeder=CompactDemoSeeder`; for full demo data across all modules, run `php artisan migrate:fresh --seed`.

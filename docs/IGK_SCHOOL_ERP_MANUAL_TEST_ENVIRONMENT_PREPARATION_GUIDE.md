@@ -56,3 +56,6 @@ DROP DATABASE `replace_with_confirmed_unused_database_name`;
 ```
 
 Never bulk-drop databases. Never drop `information_schema`, `mysql`, `performance_schema`, or `sys`; do not drop `phpmyadmin` unless you understand the consequences. If uncertain, do not delete it. No schema has been deleted by this work.
+
+## 2026-12-03 Environment Addendum
+- Set `SESSION_LIFETIME=480` in `.env` and ensure `storage/app/private/learning_materials` is writable for chunked uploads and private media delivery.

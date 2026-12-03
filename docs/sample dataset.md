@@ -187,3 +187,7 @@ Demo `guardian@school.test`-இன் linked child-ஐ மட்டும் த
 | Guardian | ☐ | ☐ | N/A — read-only | ☐ | ☐ | |
 
 **SOP acceptance:** role அனுமதித்த operations மட்டும் வெற்றி; அனுமதியற்ற GET/POST/PUT/PATCH/DELETE-கள் server-side-ல் மறுக்கப்பட வேண்டும். Validation தோல்வியில் database unchanged; successful writes refresh-க்குப் பிறகும் இருக்க வேண்டும்; delete/reversal/audit behavior module-ன் data-retention விதிகளுடன் பொருந்த வேண்டும்.
+
+## Learning Materials & Compact Demo Seeders (2026-12-03)
+- **`LearningMaterialsDemoSeeder`**: Seeds 2 compact sample materials (`Algebra & Equations Formula Guide` PDF and `Introduction to Motion & Forces` MP4) stored privately under `storage/app/private/learning-materials/`. Included automatically in `FullSampleDataSeeder` and `CompactDemoSeeder`.
+- **`CompactDemoSeeder`**: Runs `ProductionSeeder`, `AcademicStructureSeeder`, `LocalDemoCredentialsSeeder`, and `LearningMaterialsDemoSeeder` for a fast minimal local dataset.

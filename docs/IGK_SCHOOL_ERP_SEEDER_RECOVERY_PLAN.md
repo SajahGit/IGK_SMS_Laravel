@@ -38,3 +38,7 @@ Do not assume every seeder is safe to rerun or idempotent. On an already seeded 
 Same migrations and seeders on separate local MySQL instances create the same starting sample dataset. They do not synchronize later developer-entered changes. Do not copy `.env`, MySQL credentials, real records, or unreviewed database dumps between teammates.
 
 The current workspace was read-only inspected on 2026-11-14; its existing DB was `school_management_new`, with existing user data and two pending migrations. No seed/reset/cleanup command was run as part of this documentation update. Full connection snapshot and phpMyAdmin safety steps are in `README-SETUP.md`.
+
+## 2026-12-03 Seeder Additions
+- `LearningMaterialsDemoSeeder` is integrated into `FullSampleDataSeeder` and `CompactDemoSeeder` to seed 2 private sample materials (`learning-materials/pdfs/sample-study-guide.pdf` and `learning-materials/videos/sample-physics-intro.mp4`).
+- Use `php artisan migrate:fresh --seed --seeder=CompactDemoSeeder` for a fast minimal local recovery dataset.

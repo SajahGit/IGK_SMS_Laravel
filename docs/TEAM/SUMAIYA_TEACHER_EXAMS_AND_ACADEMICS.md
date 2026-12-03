@@ -116,3 +116,6 @@ Sumaiya owns the daily teaching desk, student examination workflows, marks evalu
 # Run mark entry, GPA publication and timetable tests
 php vendor/bin/phpunit tests/Feature/Phase3MarksLockGpaPublicationReportCardTest.php tests/Feature/Phase2DocumentsCapacityTimetableAttendanceTest.php tests/Feature/TermResultsWorkflowTest.php
 ```
+
+## 2026-12-03 Teacher Learning Materials Update
+- Teachers with `lms_can_upload_materials` enabled can upload Videos and PDFs (including >5 MB files via 5 MB chunked streaming) in `/teacher/learning-materials` and generate/revoke `/secure-material/{token}` links without overriding Admin download or expiry controls.

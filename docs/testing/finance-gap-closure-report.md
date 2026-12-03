@@ -31,3 +31,7 @@ php artisan test --filter=ReceiptNumberGeneratorTest
 php artisan test
 vendor\bin\pint --test
 ```
+
+## 2026-12-03 Cross-Module Synchronization Audit
+- **Student Profile Invoice Summary:** `InstitutionAdmin\StudentController@show` excludes `cancelled` and `draft` invoices from `invoicesSummary` (`total_billed`, `total_paid`, `balance`).
+- **Guardian Notifications:** `SendInvoiceIssuedNotification` and `SendPaymentReceivedNotification` notify both `$student->user` and `$student->guardian?->user`.

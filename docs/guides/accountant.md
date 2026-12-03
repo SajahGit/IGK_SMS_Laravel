@@ -54,3 +54,7 @@ The migration `2026_01_01_000023_complete_sop_academic_relationships` creates La
 10. Use **Fee Collection**, **Defaulters**, or **Student Ledger** to review balances and collections. Apply filters and download CSV where needed.
 
 Every finance write is recorded in the audit log. Contact an authorized Admin/Super Admin if a payment needs reversing; Accountant accounts cannot reverse payments.
+
+## Invoice & Guardian Synchronization Notes (2026-12-03)
+- `InstitutionAdmin\StudentController@show` excludes `cancelled` and `draft` invoices from `invoicesSummary` so billed/balance totals match active ledger invoices.
+- `SendInvoiceIssuedNotification` and `SendPaymentReceivedNotification` notify both the student's user account and their linked guardian's user account with role-specific `/student/invoices` or `/guardian/invoices` links.

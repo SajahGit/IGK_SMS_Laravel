@@ -32,3 +32,7 @@ The same DB name is safe only when each developer has a separate local MySQL ins
 - Views are grouped under the corresponding existing directories in `resources/views/`.
 
 Use the existing routes, controllers, models, and view naming before creating new folders. For setup, demo logins, and reset safety, follow [README-SETUP.md](./README-SETUP.md) and [sample dataset.md](./sample%20dataset.md).
+
+## 2026-12-03 Developer Setup Update
+- **Pulling Latest `develop`:** Run `git pull origin develop`, `php artisan migrate`, `php artisan config:clear`, and `php artisan serve`.
+- **Tests:** Run `php vendor/bin/phpunit tests/Feature/LearningMaterialsModuleTest.php tests/Feature/NotificationViewTest.php` to verify Learning Materials (6 tests, 96 assertions) and Notifications.

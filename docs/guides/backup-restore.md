@@ -129,3 +129,6 @@ find /backups/files -name "*.tar.gz.enc" -mtime +90 -delete
 - SOP §27.6 — Backup & restore (authoritative)
 - SOP NFR-5 — Nightly full DB + weekly files, 14-day retention, restore tested
 - SOP SEC-14 — Nightly DB + weekly storage via scheduler; 14-day retention; off-server copy; documented restore
+
+## Learning Materials Private Media Backup
+- Include `storage/app/private/learning_materials` in your storage archive backup so uploaded videos, PDFs, and thumbnails are preserved alongside database dumps.

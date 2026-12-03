@@ -164,3 +164,7 @@ Rajiya owns the complete student lifecycle from initial admission to academic pr
 # Run all admissions, registrar, and academic catalog tests
 php vendor/bin/phpunit tests/Feature/RegistrarAccessTest.php tests/Feature/EnrollmentAndMarksServiceTest.php tests/Feature/CurriculumModuleTest.php tests/Feature/Phase1AuthAndAcademicTest.php
 ```
+
+## 2026-12-03 Student & Guardian Sync Updates
+- **Common Learning Materials Library (`/learning-materials`):** Students see active Videos/PDFs matching their `lms_video_access` / `lms_pdf_access` flags, with mandatory `1.0x` full video viewing (no seek/fast-forward) and PDF.js viewer.
+- **Guardian Notifications:** Guardians now receive database/mail notifications with `/guardian/invoices` links whenever an invoice is issued or a payment is recorded for their linked child.

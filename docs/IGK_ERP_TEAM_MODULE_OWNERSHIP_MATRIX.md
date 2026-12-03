@@ -55,3 +55,7 @@ Paths below are starting points, not an exhaustive list; follow existing code an
 ## Setup and shared demo data
 
 Every developer should run the same committed migrations and seeders against their **own** local database. Follow [README-SETUP.md](./README-SETUP.md) to create `.env`, run `php artisan migrate --seed`, start the app, and safely refresh local demo data. Demo credentials and role-wise test examples are in [sample dataset.md](./sample%20dataset.md). Do not share a database file or `.env`.
+
+## 2026-12-03 Module Ownership Additions
+- **Hasfa (LMS & Library):** `LearningMaterialService`, `LearningMaterialDeliveryController`, `Admin/Teacher/Student LearningMaterialController`, `_ChunkUploadScript.blade.php`, mandatory `1.0x` non-seeking video playback, and 5 MB chunked streaming uploads.
+- **Alass (Admin & Core):** `NotificationController` (`/notifications`, `/notifications/{id}`), `bootstrap/app.php` `419` session-expiry handler, and `CompactDemoSeeder`.

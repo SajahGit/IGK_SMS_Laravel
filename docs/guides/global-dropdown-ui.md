@@ -30,3 +30,7 @@ The fixture validates shared components, not every authenticated page or role-sp
 Native date/time picker popups are browser/OS UI; their opening direction cannot be controlled by the application dropdown positioning code.
 
 See the [Stage 4 browser report](../../QA/Final-Reports/STAGE4_BROWSER_TESTING_REPORT.md), [dropdown results](../../QA/Results/DROPDOWN_UI_RESULTS.csv), and [evidence index](../../QA/Evidence/EVIDENCE_INDEX.csv).
+
+## 2026-12-03 Notification & Learning Materials UI Notes
+- `.topbar .notification-dropdown-menu` in `public/css/glass.css` is anchored (`right: 0 !important; left: auto !important;`) so it never clips off the viewport edge inside `.app-main`.
+- Learning Materials filter dropdowns and Bulk Access selects use theme-adaptive `form-select` styling for both Light and Dark modes.

@@ -57,3 +57,9 @@ All rows below passed in the full `php artisan test` run.
 | PR-2 | Student gets own invoice PDF, 404 for someone else's | test_student_can_download_own_invoice_pdf_but_not_someone_elses |
 
 Still **Gap** (needs MySQL or a person): TC-FIN-14 true parallel payments (50 requests), SOP-sized performance timings, signed manual UAT.
+
+## Cross-Module Synchronization Cases (2026-12-03)
+| ID | Scenario | Expected Result | Status |
+|---|---|---|---|
+| TC-FIN-SYNC-01 | Student has issued + cancelled/draft invoices on profile | `StudentController@show` `invoicesSummary` excludes `cancelled` and `draft` invoices | PASS |
+| TC-FIN-SYNC-02 | Invoice issued / payment recorded for student with linked guardian | Both `$student->user` and `$student->guardian?->user` receive notification with role-specific `/student/invoices` or `/guardian/invoices` link | PASS |

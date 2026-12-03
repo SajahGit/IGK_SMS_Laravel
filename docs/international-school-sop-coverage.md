@@ -91,3 +91,7 @@ Students are assigned to a year group, section and program that share the same c
 ## Verification boundaries
 
 The listed permissions and workflows are the SOP cross-check, not a claim that every CRUD screen has passed manual end-to-end acceptance. Automated checks cover the seven SOP roles, representative permission boundaries, international demo data, extended-scope demo records, the repeatable 5,000-student dataset, the combined full-module seed sequence, international input rules and CSV validation. Missing items in the expanded-scope table, full signed workflow UAT, every screen/operation and SOP performance thresholds remain open as noted in `known-issues.md`.
+
+## 2026-12-03 Module Coverage Addendum
+- **Secure Video & PDF Learning Materials**: Common Learning Materials Library with private storage, `1.0x` mandatory full video viewing (no seeking/fast-forward), 5 MB streaming chunked uploads, granular Video/PDF/Upload permissions, non-destructive expiry, and `/secure-material/{token}` links.
+- **Notifications Inbox & Detail View**: `/notifications` and `/notifications/{id}` with host-independent role-aware action routing and Guardian notifications on invoice/payment events.
