@@ -10,3 +10,5 @@ Server-side files for the SOP §27 deployment. Nothing here is loaded by the Lar
 | backup.sh | run by cron | DB dump + storage archive, 14-day retention |
 
 Encrypt and copy backups off-server as described in docs/guides/backup-restore.md.
+
+- **Large Media Chunked Uploads:** Learning Materials uploads slice files >5 MB into 5 MB chunks (`POST /learning-materials/chunks/upload`), staying safely under the 8 MB Nginx `client_max_body_size` limit in `nginx-sms.conf`.

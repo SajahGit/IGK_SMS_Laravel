@@ -8,3 +8,8 @@ ROUTE-006,Accountant,Accountant,Accountant Dashboard,/accountant/dashboard,GET,A
 ROUTE-007,Student,Student,Student Dashboard,/student/dashboard,GET,Student,NOT TESTED,,
 ROUTE-008,Guardian,Guardian,Guardian Dashboard,/guardian/dashboard,GET,Guardian,NOT TESTED,,
 ROUTE-009,Librarian,Library,Library Dashboard,/library/dashboard,GET,Library permission,NOT TESTED,,
+
+ROUTE-010,Institution Admin,Learning Materials,Video & PDF Management,/admin/learning-materials,GET,Admin,PASS (PHPUnit),LearningMaterialsModuleTest
+ROUTE-011,Teacher,Learning Materials,My Learning Materials,/teacher/learning-materials,GET,Teacher,PASS (PHPUnit),LearningMaterialsModuleTest
+ROUTE-012,Student,Learning Materials,Common Learning Materials Library,/learning-materials,GET,Authenticated + Access,PASS (PHPUnit),LearningMaterialsModuleTest
+ROUTE-013,All Authenticated,Notifications,Notifications Inbox,/notifications,GET,Authenticated,PASS (PHPUnit),NotificationViewTest

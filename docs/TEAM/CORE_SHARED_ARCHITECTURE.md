@@ -101,3 +101,4 @@ To prevent git merge conflicts in Fork:
 - **UI Theme Consistency**: Fixed Light/Dark mode table, button, and dropdown contrast across Learning Materials views and `public/css/glass.css` (`.glass-card`, `.topbar .notification-dropdown-menu` alignment, `pagination::bootstrap-5`, and `#selectedRecipientBanner` `d-none` fix in `Messages/Create.blade.php`).
 - **Session Expiry**: Configured `419` / `TokenMismatchException` graceful handling in `bootstrap/app.php`.
 - **Cross-Branch Cafeteria Eager-Loading**: `CafeteriaController@index` bypasses `BranchOwned` on `inventoryItem`, `student`, and `items.cafeteriaItem`, with null-safe rendering in `CafeteriaIndex.blade.php`.
+- **Mandatory Full Video Viewing & Chunked Uploads (2026-12-03):** `Viewer.blade.php` enforces `1.0x` non-seeking playback with `saveProgress()` server clamping; `_ChunkUploadScript.blade.php` + `LearningMaterialDeliveryController@uploadChunk` handles large media uploads in 5 MB streams.

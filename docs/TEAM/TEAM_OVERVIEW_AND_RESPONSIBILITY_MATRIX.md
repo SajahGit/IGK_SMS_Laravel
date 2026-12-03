@@ -72,3 +72,5 @@ This architecture keeps the repository cleanly segregated: only system source co
 Every package preserves the **exact relative directory path** from the root of the project:
 * Extracting any package directly into the root directory of Sir's repository (`g:\IGK_SMS_Laravel`) will place every file into its required subdirectory (`app/`, `resources/views/`, `routes/`, `tests/`, etc.) with **zero directory mismatches**.
 * No team member's package will overwrite or conflict with another team member's package files because their domain routes, controllers, views, and services are strictly segregated.
+
+* **2026-12-03 Additions:** Secure Video & PDF Learning Materials (Admin, Teacher, Student, Delivery controllers, `LearningMaterialService`, `_ChunkUploadScript.blade.php`, mandatory full-viewing player) and Notification Detail/Inbox (`NotificationController`, `Notifications/{Index,Show}.blade.php`) follow the same strict domain segregation.

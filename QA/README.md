@@ -24,3 +24,5 @@ The project implements eight QA roles:
 8. Librarian
 
 Librarian is tested as the eighth role but is not a login-page role option. Library access is covered through Super Admin and Institution Admin permissions.
+
+- **2026-12-03 Learning Materials & Notifications:** Covers `LearningMaterialsModuleTest` (6 tests, 96 assertions — mandatory `1.0x` non-seeking video playback, chunked 5 MB streaming uploads, Video/PDF access permissions, expiry file preservation, share links) and `NotificationViewTest` (detail view & host-independent role-aware routing).

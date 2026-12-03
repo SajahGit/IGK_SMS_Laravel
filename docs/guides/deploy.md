@@ -139,3 +139,6 @@ Runbook v2 corrects all errors found during rehearsals. Execute in under 30 min 
 - `docs/guides/environment.md` — every `.env` key and its production value source
 - `docs/guides/install.md` — local setup from zero to a seeded working app
 - SOP §27 — Deployment SOP (authoritative)
+
+## Learning Materials Chunked Upload Server Note
+- Files >5 MB upload in 5 MB chunks (`POST /learning-materials/chunks/upload`) so each request stays within standard Nginx (`8M`) and PHP (`64M`) body limits. Ensure sufficient disk space under `storage/app/private/learning_materials` and appropriate `max_execution_time` for assembling multi-GB files.

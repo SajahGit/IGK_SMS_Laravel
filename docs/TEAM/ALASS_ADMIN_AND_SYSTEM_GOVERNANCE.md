@@ -169,3 +169,4 @@ php artisan test --filter=RoleLoginVerificationTest
 - **Admin Video & PDF Governance**: Global toggles (`enabled`, `student_access`, `teacher_uploads`, `teacher_video_uploads`, `teacher_pdf_uploads`) and per-member/bulk (`selected`, `role`, `class`, `all`) Video/PDF/Upload permissions.
 - **Notifications**: Added `/notifications` and `/notifications/{notification}` with `NotificationController::resolveActionUrl()` normalizing stale `localhost` URLs to the active host and routing by notification type + user role; top-bar dropdown fixed in `public/css/glass.css` to prevent viewport clipping.
 - **Session Hardening**: `SESSION_LIFETIME=480` and graceful `419` / `TokenMismatchException` redirect handling in `bootstrap/app.php`.
+- **2026-12-03:** Enforced `1.0x` non-seeking video playback and 5 MB streaming chunked uploads in `LearningMaterialService` / `LearningMaterialDeliveryController`.
