@@ -40,7 +40,7 @@ class StudentController extends Controller
 
         return view('InstitutionAdmin.InstitutionAdminStudentsIndex', [
             'students' => $students,
-            'classes' => SchoolClass::withoutGlobalScopes()->orderBy('name')->orderBy('section')->get(),
+            'classes' => SchoolClass::withoutGlobalScopes()->when(\App\Support\BranchContext::branchAdminId(), fn ($q, $b) => $q->where('branch_id', $b))->orderBy('name')->orderBy('section')->get(),
             'savedFilters' => SavedFilter::where('user_id', auth()->id() ?? $request->user()?->id)
                 ->where('scope', 'students')
                 ->orderBy('name')
@@ -364,7 +364,7 @@ class StudentController extends Controller
             'classes' => SchoolClass::withCount('students')->orderBy('name')->orderBy('section')->get()
                 ->sortBy(fn (SchoolClass $schoolClass) => $schoolClass->students_count >= $schoolClass->capacity ? 1 : 0)
                 ->values(),
-            'branches' => Branch::withoutGlobalScopes()->where('is_active', true)->orderBy('name')->get(),
+            'branches' => Branch::query()->where('is_active', true)->orderBy('name')->get(),
             'guardians' => Guardian::with('user')->get()->sortBy(fn ($g) => $g->user->name),
             'programs' => Program::orderBy('name')->get(),
             'academicYears' => AcademicYear::orderByDesc('start_date')->get(),

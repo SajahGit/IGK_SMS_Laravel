@@ -98,6 +98,7 @@ class RolePermissionSeeder extends Seeder
         // ---- Roles per Section 7.1 ----
         $superAdmin = Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
         $institutionAdmin = Role::firstOrCreate(['name' => 'Institution Admin', 'guard_name' => 'web']);
+        $branchAdmin = Role::firstOrCreate(['name' => 'Branch Admin', 'guard_name' => 'web']);
         $registrar = Role::firstOrCreate(['name' => 'Registrar', 'guard_name' => 'web']);
         $teacher = Role::firstOrCreate(['name' => 'Teacher', 'guard_name' => 'web']);
         $accountant = Role::firstOrCreate(['name' => 'Accountant', 'guard_name' => 'web']);
@@ -114,6 +115,28 @@ class RolePermissionSeeder extends Seeder
                 && ! in_array($permission, ['invoices.delete', 'payments.create'], true);
         }));
         $institutionAdmin->syncPermissions($institutionAdminPermissions);
+
+        // Branch Admin = Institution Admin set minus institution-level controls.
+        // Shared academic data (years, terms, programs, subjects, grade scales,
+        // settings, departments, curriculum) is read-only; no roles/permissions,
+        // no salary-deduction policy, no branch CRUD (route-level Super Admin only).
+        $branchAdminBlockedPrefixes = ['roles_and_permissions.', 'settings.', 'branches.', 'salary_deductions.'];
+        $branchAdminReadOnly = ['academic_years.', 'terms.', 'programs.', 'subjects.', 'grades.', 'departments.', 'curriculum.'];
+        $branchAdminPermissions = array_values(array_filter($institutionAdminPermissions, function ($permission) use ($branchAdminBlockedPrefixes, $branchAdminReadOnly) {
+            foreach ($branchAdminBlockedPrefixes as $prefix) {
+                if (str_starts_with($permission, $prefix)) {
+                    return $permission === 'settings.read';
+                }
+            }
+            foreach ($branchAdminReadOnly as $prefix) {
+                if (str_starts_with($permission, $prefix)) {
+                    return str_ends_with($permission, '.read');
+                }
+            }
+
+            return true;
+        }));
+        $branchAdmin->syncPermissions($branchAdminPermissions);
 
         $registrar->syncPermissions([
             'users.read',

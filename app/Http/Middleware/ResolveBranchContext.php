@@ -15,6 +15,28 @@ class ResolveBranchContext
     {
         $user = $request->user();
 
+        if ($user && $user->isBranchAdmin()) {
+            $branch = $user->branch_id
+                ? Branch::withoutGlobalScope('assigned-branch')->where('is_active', true)->find($user->branch_id)
+                : null;
+
+            if (! $branch || ! $user->is_active) {
+                auth()->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')->withErrors(['email' => 'Your branch assignment is missing or inactive. Contact the Super Admin.']);
+            }
+
+            // Pin the branch; any stale/tampered session value is discarded.
+            $request->session()->put('active_branch_id', $branch->id);
+            View::share('branchContextOptions', collect());
+            View::share('activeBranch', $branch);
+            View::share('allCampusesSelected', false);
+
+            return $next($request);
+        }
+
         if (! BranchContext::canAccessAllBranches($user)) {
             View::share('branchContextOptions', collect());
 

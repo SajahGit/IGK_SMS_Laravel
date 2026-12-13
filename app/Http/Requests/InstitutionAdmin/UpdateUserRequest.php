@@ -29,7 +29,11 @@ class UpdateUserRequest extends FormRequest
         $roleRules = ['required', 'string', 'distinct', 'exists:roles,name'];
 
         if (! $this->user()->isSuperAdmin()) {
-            $roleRules[] = Rule::notIn(['Super Admin']);
+            $roleRules[] = Rule::notIn(['Super Admin', 'Branch Admin']);
+        }
+
+        if ($this->user()->assignableRoleNames() !== null) {
+            $roleRules[] = Rule::in($this->user()->assignableRoleNames());
         }
 
         return [
@@ -73,6 +77,9 @@ class UpdateUserRequest extends FormRequest
     private function requiresBranchAssignment(): bool
     {
         $roles = $this->input('roles', []);
+        if (in_array('Branch Admin', $roles, true)) {
+            return true;
+        }
         if (array_intersect($roles, ['Super Admin', 'Institution Admin']) !== []) {
             return false;
         }

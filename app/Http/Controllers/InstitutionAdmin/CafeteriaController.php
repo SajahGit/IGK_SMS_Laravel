@@ -54,7 +54,7 @@ class CafeteriaController extends Controller
             ->pluck('inventory_item_id')
             ->all();
 
-        $branches = Branch::withoutGlobalScope('assigned-branch')->where('is_active', true)->orderBy('name')->get();
+        $branches = Branch::query()->where('is_active', true)->orderBy('name')->get();
 
         return view('InstitutionAdmin.CafeteriaIndex', compact('items', 'orders', 'inventoryItems', 'linkedInventoryItemIds', 'branches'));
     }

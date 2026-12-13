@@ -30,7 +30,7 @@ class UserController extends Controller
         $statusFilter = $request->query('status');
 
         $users = User::with(['roles', 'branch'])
-            ->when($request->user()->branch_id && ! $request->user()->isSuperAdmin() && ! $request->user()->isInstitutionAdmin(), fn ($query) => $query->where('branch_id', $request->user()->branch_id))
+            ->when($request->user()->isBranchAdmin() || ($request->user()->branch_id && ! $request->user()->isSuperAdmin() && ! $request->user()->isInstitutionAdmin()), fn ($query) => $query->where('branch_id', $request->user()->branch_id))
             ->when(! $request->user()->isSuperAdmin(), fn ($query) => $query
                 ->where('role', '!=', 'super-admin')
                 ->whereDoesntHave('roles', fn ($roles) => $roles->where('name', 'Super Admin')))
@@ -61,9 +61,10 @@ class UserController extends Controller
 
         $roles = Role::query()
             ->when(! $request->user()->isSuperAdmin(), fn ($query) => $query->where('name', '!=', 'Super Admin'))
+            ->when($request->user()->assignableRoleNames() !== null, fn ($query) => $query->whereIn('name', $request->user()->assignableRoleNames()))
             ->orderBy('name')
             ->get();
-        $branches = Branch::withoutGlobalScope('assigned-branch')->where('is_active', true)->orderBy('name')->get();
+        $branches = Branch::query()->where('is_active', true)->orderBy('name')->get();
 
         return view('InstitutionAdmin.InstitutionAdminUsersIndex', compact('users', 'roles', 'branches', 'search', 'roleFilter', 'branchFilter', 'statusFilter'));
     }
@@ -73,7 +74,8 @@ class UserController extends Controller
         $this->authorize('create', User::class);
 
         $roles = Role::query()
-            ->when(! request()->user()->isSuperAdmin(), fn ($query) => $query->where('name', '!=', 'Super Admin'))
+            ->when(! request()->user()->isSuperAdmin(), fn ($query) => $query->whereNotIn('name', ['Super Admin', 'Branch Admin']))
+            ->when(request()->user()->assignableRoleNames() !== null, fn ($query) => $query->whereIn('name', request()->user()->assignableRoleNames()))
             ->orderBy('name')
             ->get();
 
@@ -116,7 +118,8 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        $roles = Role::when(! request()->user()->isSuperAdmin(), fn ($query) => $query->where('name', '!=', 'Super Admin'))
+        $roles = Role::when(! request()->user()->isSuperAdmin(), fn ($query) => $query->whereNotIn('name', ['Super Admin', 'Branch Admin']))
+            ->when(request()->user()->assignableRoleNames() !== null, fn ($query) => $query->whereIn('name', request()->user()->assignableRoleNames()))
             ->orderBy('name')
             ->get();
         $roleNames = $user->getRoleNames()->all();
@@ -124,6 +127,7 @@ class UserController extends Controller
             $roleNames = [match (strtolower($user->role)) {
                 'admin', 'institution admin' => 'Institution Admin',
                 'super-admin', 'super admin' => 'Super Admin',
+                'branch admin' => 'Branch Admin',
                 default => ucfirst($user->role),
             }];
         }

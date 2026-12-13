@@ -45,7 +45,7 @@ class UpdateStudentRequest extends FormRequest
             'email' => ['required', 'string', 'email', Rule::unique('users', 'email')->ignore($userId)],
             'password' => ['nullable', 'string', Password::defaults()],
             'class_id' => ['required', 'exists:classes,id'],
-            'branch_id' => ['nullable', 'exists:branches,id'],
+            'branch_id' => array_values(array_filter(['nullable', 'exists:branches,id', ($b = \App\Support\BranchContext::branchAdminId()) ? \Illuminate\Validation\Rule::in([$b]) : null])),
             'program_id' => ['nullable', 'exists:programs,id'],
             'academic_year_id' => ['nullable', 'exists:academic_years,id'],
             'admission_no' => ['required', 'string', 'regex:/^(?:\d{4}-[A-Z]{2,6}-\d{4}|ADM-[A-Z0-9]{1,10}-\d{3,6})$/i', Rule::unique('students', 'admission_no')->ignore($studentId)],

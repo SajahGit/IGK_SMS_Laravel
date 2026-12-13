@@ -8,7 +8,7 @@ use App\Http\Controllers\InstitutionAdmin\JournalEntryController;
 use Illuminate\Support\Facades\Route;
 
 // Branches management restricted to admin; context switcher and accounting tools available to admin & accountant.
-Route::middleware('role:admin')->group(function () {
+Route::middleware(['role:admin', 'super_admin_only'])->group(function () {
     Route::resource('branches', BranchController::class)->except(['show']);
 });
 

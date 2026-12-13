@@ -21,7 +21,7 @@ class TeacherController extends Controller
 {
     public function index(Request $request)
     {
-        $branches = Branch::withoutGlobalScope('assigned-branch')->where('is_active', true)->orderBy('name')->get();
+        $branches = Branch::query()->where('is_active', true)->orderBy('name')->get();
         $departments = Department::orderBy('name')->get();
 
         $teachers = Teacher::with([
@@ -52,7 +52,7 @@ class TeacherController extends Controller
     {
         return view('InstitutionAdmin.InstitutionAdminTeachersCreate', [
             'departments' => Department::orderBy('name')->get(),
-            'branches' => Branch::withoutGlobalScope('assigned-branch')->where('is_active', true)->orderBy('name')->get(),
+            'branches' => Branch::query()->where('is_active', true)->orderBy('name')->get(),
         ]);
     }
 
@@ -107,7 +107,7 @@ class TeacherController extends Controller
                 'branch' => fn ($q) => $q->withoutGlobalScopes(),
             ]),
             'departments' => Department::orderBy('name')->get(),
-            'branches' => Branch::withoutGlobalScope('assigned-branch')->where('is_active', true)->orderBy('name')->get(),
+            'branches' => Branch::query()->where('is_active', true)->orderBy('name')->get(),
         ]);
     }
 

@@ -74,3 +74,4 @@ Every package preserves the **exact relative directory path** from the root of t
 * No team member's package will overwrite or conflict with another team member's package files because their domain routes, controllers, views, and services are strictly segregated.
 
 * **2026-12-03 Additions:** Secure Video & PDF Learning Materials (Admin, Teacher, Student, Delivery controllers, `LearningMaterialService`, `_ChunkUploadScript.blade.php`, mandatory full-viewing player) and Notification Detail/Inbox (`NotificationController`, `Notifications/{Index,Show}.blade.php`) follow the same strict domain segregation.
+* **2026-12-13 Additions & Package Sync:** Added Hard Branch-Admin Isolation (`BranchAdminScope`, `BranchAwarePresenceVerifier`, `DenyBranchAdmin`, `SuperAdminOnly`, `AuditBranchIntegrity`, `SyncBranchConnectivity`, `BranchAdminIsolationTest`) and refreshed all 6 zip packages in `G:\ALL DOCS\packages\`.

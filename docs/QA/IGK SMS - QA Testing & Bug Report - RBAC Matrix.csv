@@ -8,5 +8,6 @@ ACCOUNTING & LEDGERS (COA / Journals / Trial Balance / GL),Full Access,Full Acce
 
 Learning Materials,View & Manage All Materials,Allow,Deny,Deny,Deny,Deny,Deny,Deny
 Learning Materials,Upload & Manage Own Materials,Allow,Allow (if permitted),Deny,Deny,Deny,Deny,Deny
-Learning Materials,Browse & View Common Library,Allow,Allow (if permitted),Deny,Deny,Allow (if permitted),Deny,Deny
+Learning Materials,Browse & View Common Library,Allow,Allow (if permitted),Deny,Deny,Deny,Allow (if permitted),Deny
 Notifications,View Own Notifications & Details,Allow,Allow,Allow,Allow,Allow,Allow,Allow
+Branch Isolation,Cross-Branch Access & Institution-Level Actions,Allow (All Campuses),Scoped to Assigned Branch (403 Cross-Branch),Scoped/Multi-Branch Registrar,Scoped to Assigned Branch,Scoped to Active Branch,Own Branch Only,Verified via BranchAdminIsolationTest (BranchAdminScope + DenyBranchAdmin + SuperAdminOnly)

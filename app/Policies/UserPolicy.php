@@ -35,6 +35,10 @@ class UserPolicy
 
     public function update(User $user, User $model): bool
     {
+        if ($user->isBranchAdmin() && ($model->isSuperAdmin() || $model->isInstitutionAdmin() || ($model->isBranchAdmin() && $user->id !== $model->id))) {
+            return false;
+        }
+
         if ($model->isSuperAdmin() && ! $user->isSuperAdmin()) {
             return false;
         }
@@ -52,6 +56,10 @@ class UserPolicy
 
     public function delete(User $user, User $model): bool
     {
+        if ($user->isBranchAdmin() && ($model->isSuperAdmin() || $model->isInstitutionAdmin() || $model->isBranchAdmin())) {
+            return false;
+        }
+
         if ($model->isSuperAdmin() && ! $user->isSuperAdmin()) {
             return false;
         }
@@ -75,7 +83,7 @@ class UserPolicy
 
     private function sameBranch(User $actor, User $target): bool
     {
-        return $actor->isAdmin()
+        return $actor->isSuperAdmin() || $actor->isInstitutionAdmin()
             || ($actor->branch_id !== null && (int) $actor->branch_id === (int) $target->branch_id);
     }
 }

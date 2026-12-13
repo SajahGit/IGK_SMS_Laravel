@@ -30,10 +30,14 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Roles <span class="text-danger">*</span></label>
+                    @php
+                        $selectedRoles = old('roles', request()->filled('role') ? [(string) request()->query('role')] : []);
+                        $selectedBranchId = old('branch_id', request()->query('branch_id'));
+                    @endphp
                     <select name="roles[]" class="form-select" required multiple>
                         @foreach ($roles as $role)
                             @if ($role->name !== 'Student')
-                                <option value="{{ $role->name }}" @selected(in_array($role->name, old('roles', []), true))>{{ $role->name }}</option>
+                                <option value="{{ $role->name }}" @selected(in_array($role->name, $selectedRoles, true))>{{ $role->name }}</option>
                             @endif
                         @endforeach
                     </select>
@@ -45,7 +49,7 @@
                     <label class="form-label">Campus / Branch</label>
                     <select name="branch_id" id="userBranchSelect" class="form-select">
                         <option value="">All Branches / Global (Admin only)</option>
-                        @foreach ($branches as $branch)<option value="{{ $branch->id }}" @selected((string) old('branch_id') === (string) $branch->id)>{{ $branch->name }}</option>@endforeach
+                        @foreach ($branches as $branch)<option value="{{ $branch->id }}" @selected((string) $selectedBranchId === (string) $branch->id)>{{ $branch->name }}</option>@endforeach
                     </select>
                     <div class="form-text">Super Admin and Institution Admin can use <strong>All Branches / Global</strong> or be assigned to a specific branch.</div>
                 </div>
@@ -79,7 +83,15 @@
         function syncBranchRequired() {
             var selected = Array.from(roleSelect.selectedOptions).map(function (o) { return o.value; });
             var isGlobalAdmin = selected.includes('Super Admin') || selected.includes('Institution Admin');
+            var isBranchAdmin = selected.includes('Branch Admin');
+            var blank = branchSelect.querySelector('option[value=""]');
+            var real = Array.from(branchSelect.options).filter(function (o) { return o.value !== ''; });
             branchSelect.required = hasBranches && !isGlobalAdmin;
+            // A Branch Admin always belongs to exactly one branch: no "Global" choice.
+            if (blank) { blank.hidden = isBranchAdmin; blank.disabled = isBranchAdmin; }
+            if (isBranchAdmin && branchSelect.value === '' && real.length) { branchSelect.value = real[0].value; }
+            // Actors limited to a single branch (Branch Admin) get it pre-selected.
+            if (real.length === 1 && branchSelect.value === '') { branchSelect.value = real[0].value; }
         }
 
         roleSelect.addEventListener('change', syncBranchRequired);

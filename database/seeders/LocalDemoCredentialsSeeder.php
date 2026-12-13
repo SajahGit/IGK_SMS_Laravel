@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Branch;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Guardian;
@@ -33,6 +34,7 @@ class LocalDemoCredentialsSeeder extends Seeder
                 $query->whereIn('email', [
                     'superadmin@school.test',
                     'admin@school.test',
+                    'branchadmin@school.test',
                     'registrar@school.test',
                     'teacher@school.test',
                     'teacher2@school.test',
@@ -41,6 +43,7 @@ class LocalDemoCredentialsSeeder extends Seeder
                     'student@school.test',
                     'guardian@school.test',
                 ])
+                    ->orWhere('email', 'like', 'branchadmin%@school.test')
                     ->orWhere('email', 'like', 'student%@school.test')
                     ->orWhere('email', 'like', 'guardian%@school.test')
                     ->orWhere('email', 'like', 'demo.%@school.test')
@@ -61,6 +64,7 @@ class LocalDemoCredentialsSeeder extends Seeder
         $roleMap = [
             'super-admin' => 'Super Admin',
             'admin' => 'Institution Admin',
+            'branch admin' => 'Branch Admin',
             'teacher' => 'Teacher',
             'student' => 'Student',
             'registrar' => 'Registrar',
@@ -77,6 +81,29 @@ class LocalDemoCredentialsSeeder extends Seeder
 
     private function ensureRoleLoginAccounts(): void
     {
+        $branches = Branch::withoutGlobalScope('assigned-branch')
+            ->where('is_active', true)
+            ->orderByDesc('is_main')
+            ->orderBy('id')
+            ->get();
+
+        foreach ($branches as $branch) {
+            $email = $branch->is_main
+                ? 'branchadmin@school.test'
+                : 'branchadmin.'.strtolower((string) $branch->code).'@school.test';
+
+            $branchAdmin = User::updateOrCreate(['email' => $email], [
+                'name' => 'Branch Admin ('.$branch->code.')',
+                'password' => 'password',
+                'role' => 'branch admin',
+                'branch_id' => $branch->id,
+                'is_active' => true,
+                'must_change_password' => false,
+            ]);
+            $branchAdmin->syncRoles(['Branch Admin']);
+            \App\Services\EmployeeSyncService::ensureForStaffUser($branchAdmin);
+        }
+
         foreach ([
             'registrar@school.test' => ['Amina Rahman', 'registrar'],
             'accountant@school.test' => ['Daniel Osei', 'accountant'],
@@ -152,6 +179,7 @@ class LocalDemoCredentialsSeeder extends Seeder
         foreach ([
             'superadmin@school.test' => ['DEMO-SUPER-001', 'Super Administrator'],
             'admin@school.test' => ['DEMO-ADMIN-001', 'Institution Administrator'],
+            'branchadmin@school.test' => ['DEMO-BADMIN-001', 'Branch Administrator'],
             'registrar@school.test' => ['DEMO-REG-001', 'Registrar'],
             'accountant@school.test' => ['DEMO-ACC-001', 'Accountant'],
         ] as $email => [$employeeNo, $jobTitle]) {
@@ -161,9 +189,13 @@ class LocalDemoCredentialsSeeder extends Seeder
             }
             $employee = Employee::withoutGlobalScopes()->where('user_id', $user->id)->first()
                 ?? Employee::withoutGlobalScopes()->firstOrNew(['employee_no' => $employeeNo]);
+            if ($employee) {
+                // Keep existing employee branch if set; otherwise stamp user's branch.
+            }
             $employee->forceFill([
                 'employee_no' => $employee->employee_no ?: $employeeNo,
                 'user_id' => $user->id,
+                'branch_id' => $user->branch_id ?? $employee->branch_id,
                 'department_id' => $departmentId,
                 'job_title' => $jobTitle,
                 'hire_date' => '2024-01-01',

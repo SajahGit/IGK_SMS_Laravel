@@ -200,7 +200,7 @@
         ],
     ];
     $menuRole = match (strtolower($user->role)) {
-        'super-admin', 'super admin', 'institution admin' => 'admin',
+        'super-admin', 'super admin', 'institution admin', 'branch admin' => 'admin',
         default => strtolower($user->role),
     };
     $menu = $menus[$menuRole] ?? [];
@@ -261,6 +261,7 @@
                             $route === 'admin.term-results.index' => 'results.read',
                             $route === 'admin.grade-scale.edit' => 'grades.read',
                             $route === 'admin.announcements.index' => 'announcements.read',
+                            $route === 'admin.audit-logs.index' => 'audit_logs.read',
                             $route === 'admin.settings.index' => 'settings.read',
                             $route === 'admin.fee-structures.index' => 'fee_structures.read',
                             $route === 'admin.invoices.index' => 'invoices.read',
@@ -269,10 +270,12 @@
                             default => null,
                         };
                         $roleRoutePrefix = $menuRole === 'parent' ? 'guardian.' : $menuRole.'.';
-                        $canSeeRoute = str_starts_with($route, 'messages.')
-                            || $user->isSuperAdmin()
-                            || ($permission && $user->can($permission))
-                            || (! $permission && ($user->isAdmin() || str_starts_with($route, $roleRoutePrefix)));
+                        $isSuperAdminOnlyRoute = in_array($route, ['admin.branches.index', 'admin.learning-materials.index'], true);
+                        $canSeeRoute = ! ($isSuperAdminOnlyRoute && $user->isBranchAdmin())
+                            && (str_starts_with($route, 'messages.')
+                                || $user->isSuperAdmin()
+                                || ($permission && $user->can($permission))
+                                || (! $permission && ($user->isAdmin() || str_starts_with($route, $roleRoutePrefix))));
                     @endphp
                     @if (\Illuminate\Support\Facades\Route::has($route) && $canSeeRoute)
                         @unless ($groupHeadingShown)
@@ -308,7 +311,12 @@
             <button class="icon-btn menu-btn" data-sidebar-toggle aria-label="Menu"><i class="bi bi-list fs-5"></i></button>
             <div class="flex-grow-1">
                 <div class="topbar-title">Hello, {{ explode(' ', trim($user->name))[0] }}</div>
-                <div class="topbar-sub">{{ $user->role === 'parent' ? 'Guardian' : $user->role }} portal</div>
+                <div class="topbar-sub">
+                    {{ $user->role === 'parent' ? 'Guardian' : $user->role }} portal
+                    @if ($user->isBranchAdmin() && ($activeBranch ?? null))
+                        &bull; {{ $activeBranch->name }}
+                    @endif
+                </div>
             </div>
             @if (($branchContextOptions ?? collect())->isNotEmpty())
                 <form method="POST" action="{{ route('branch-context') }}" class="d-flex align-items-center gap-1" id="branchContextForm">
@@ -323,6 +331,11 @@
                         @endforeach
                     </select>
                 </form>
+            @elseif ($activeBranch ?? null)
+                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 d-inline-flex align-items-center gap-1" title="Assigned Campus">
+                    <i class="bi bi-building"></i>
+                    <span>{{ $activeBranch->name }}@if ($activeBranch->code) ({{ $activeBranch->code }})@endif</span>
+                </span>
             @endif
             <span class="topbar-date"><i class="bi bi-calendar3 me-1"></i><time data-live-date data-timezone="{{ config('app.timezone') }}">{{ now()->format('D, d M Y') }}</time></span>
             @if (! in_array(strtolower($user->role), ['student', 'parent'], true))

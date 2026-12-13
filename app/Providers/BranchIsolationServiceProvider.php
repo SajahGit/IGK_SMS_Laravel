@@ -47,14 +47,72 @@ class BranchIsolationServiceProvider extends ServiceProvider
         Student::class, SchoolClass::class, Invoice::class, Employee::class, JournalEntry::class,
     ];
 
+    /**
+     * Branch Admin hard scoping for models without their own branch_id.
+     * [model => [foreignKey, parentTable]]  (foreignKey null = own branch_id)
+     */
+    private function branchAdminMap(): array
+    {
+        $T = fn (string $m) => (new $m)->getTable();
+
+        return [
+            \App\Models\Teacher::class => [null, null],
+            \App\Models\PayrollEntry::class => ['employee_id', 'employees'],
+            \App\Models\Attendance::class => ['student_id', 'students'],
+            \App\Models\AttendanceSession::class => ['class_id', 'classes'],
+            \App\Models\Exam::class => ['class_id', 'classes'],
+            \App\Models\Result::class => ['student_id', 'students'],
+            \App\Models\SubjectResult::class => ['student_id', 'students'],
+            \App\Models\TermResult::class => ['student_id', 'students'],
+            \App\Models\TermResultGeneration::class => ['class_id', 'classes'],
+            \App\Models\ClassSubject::class => ['class_id', 'classes'],
+            \App\Models\StudentDocument::class => ['student_id', 'students'],
+            \App\Models\HostelAssignment::class => ['student_id', 'students'],
+            \App\Models\StudentTransportAssignment::class => ['student_id', 'students'],
+            \App\Models\LibraryLoan::class => ['student_id', 'students'],
+            \App\Models\BiometricEvent::class => ['student_id', 'students'],
+            \App\Models\CafeteriaOrder::class => ['student_id', 'students'],
+            \App\Models\Payment::class => ['invoice_id', 'invoices'],
+            \App\Models\PaymentReversal::class => ['invoice_id', 'invoices'],
+            \App\Models\InvoiceItem::class => ['invoice_id', 'invoices'],
+            \App\Models\LeaveRequest::class => ['employee_id', 'employees'],
+            \App\Models\PayrollDeduction::class => ['employee_id', 'employees'],
+            \App\Models\JournalLine::class => ['journal_entry_id', 'journal_entries'],
+            \App\Models\HostelRoom::class => ['hostel_id', 'hostels'],
+            \App\Models\LibraryFine::class => ['loan_id', $T(\App\Models\LibraryLoan::class)],
+        ];
+    }
+
+    public function register(): void
+    {
+        $this->app->extend('validation.presence', fn ($verifier, $app) => new \App\Support\BranchAwarePresenceVerifier($app['db']));
+    }
+
     public function boot(): void
     {
+        $this->app['validator']->setPresenceVerifier($this->app['validation.presence']);
+
+        foreach ($this->branchAdminMap() as $model => [$fk, $parent]) {
+            $model::addGlobalScope(new \App\Models\Scopes\BranchAdminScope($fk, $parent));
+        }
+        foreach (array_merge(self::PHASE_ONE_MODELS, self::PHASE_TWO_MODELS) as $model) {
+            // Strict for Branch Admins: shared (NULL-branch) rows are hidden too.
+            $model::addGlobalScope(new \App\Models\Scopes\BranchAdminScope);
+        }
+        \App\Models\TimetableSlot::addGlobalScope(new \App\Models\Scopes\BranchAdminScope(null, null, true));
+
         foreach (self::PHASE_TWO_MODELS as $model) {
             $model::addGlobalScope(new BranchOwned);
         }
 
-        foreach (array_merge(self::PHASE_ONE_MODELS, self::PHASE_TWO_MODELS) as $model) {
+        foreach (array_merge(self::PHASE_ONE_MODELS, self::PHASE_TWO_MODELS, [\App\Models\Teacher::class]) as $model) {
             $model::creating(function (Model $record): void {
+                if ($branchAdminId = BranchContext::branchAdminId(Auth::user())) {
+                    $record->setAttribute('branch_id', $branchAdminId);
+
+                    return;
+                }
+
                 if (array_key_exists('branch_id', $record->getAttributes()) && ($record->getAttribute('branch_id') !== null || BranchContext::isGlobalAdmin(Auth::user()))) {
                     return;
                 }
@@ -83,6 +141,12 @@ class BranchIsolationServiceProvider extends ServiceProvider
                     throw ValidationException::withMessages([
                         'branch_id' => 'Assign this account to a campus before creating branch records.',
                     ]);
+                }
+            });
+
+            $model::updating(function (Model $record): void {
+                if ($branchAdminId = BranchContext::branchAdminId(Auth::user())) {
+                    $record->setAttribute('branch_id', $branchAdminId);
                 }
             });
         }

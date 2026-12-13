@@ -21,6 +21,7 @@ class DashboardController extends Controller
         $attendanceDays = collect(range(6, 0))
             ->map(fn (int $daysAgo) => today()->subDays($daysAgo));
         $attendanceByDay = Attendance::query()
+            ->whereIn('student_id', Student::query()->select('students.id'))
             ->whereBetween('date', [
                 $attendanceDays->first()->toDateString(),
                 $attendanceDays->last()->toDateString(),
@@ -57,6 +58,7 @@ class DashboardController extends Controller
             'feeCollectionTrend' => [
                 'labels' => $collectionMonths->map(fn ($month) => $month->format('M Y'))->all(),
                 'totals' => $collectionMonths->map(fn ($month) => (float) Payment::query()
+                    ->whereIn('invoice_id', \App\Models\Invoice::query()->select('invoices.id'))
                     ->whereNull('reversed_at')
                     ->whereBetween('paid_at', [$month->toDateString(), $month->endOfMonth()->toDateString()])
                     ->sum('amount'))->all(),

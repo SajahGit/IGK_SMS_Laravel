@@ -30,6 +30,11 @@ class EnsureRole
             'institution admin', 'super admin', 'super-admin' => 'admin',
             default => $roleColumn,
         };
+        if ($user->isBranchAdmin()) {
+            // Branch Admins use the admin route groups; branch scoping and
+            // permissions limit what they can do there.
+            $roleColumn = 'admin';
+        }
         $normalizedRoles = array_map('strtolower', $roles);
 
         if (! $user->hasAnyRole($roles) && ! in_array($roleColumn, $normalizedRoles, true)) {

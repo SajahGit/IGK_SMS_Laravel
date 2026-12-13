@@ -170,3 +170,4 @@ php artisan test --filter=RoleLoginVerificationTest
 - **Notifications**: Added `/notifications` and `/notifications/{notification}` with `NotificationController::resolveActionUrl()` normalizing stale `localhost` URLs to the active host and routing by notification type + user role; top-bar dropdown fixed in `public/css/glass.css` to prevent viewport clipping.
 - **Session Hardening**: `SESSION_LIFETIME=480` and graceful `419` / `TokenMismatchException` redirect handling in `bootstrap/app.php`.
 - **2026-12-03:** Enforced `1.0x` non-seeking video playback and 5 MB streaming chunked uploads in `LearningMaterialService` / `LearningMaterialDeliveryController`.
+- **2026-12-13 (Hard Branch-Admin Isolation & Multi-Branch Integrity):** Added `BranchAdminScope`, `BranchAwarePresenceVerifier`, `DenyBranchAdmin`, `SuperAdminOnly`, `branches:audit` (`AuditBranchIntegrity`), `branches:sync` (`SyncBranchConnectivity`), and `BranchAdminIsolationTest`.

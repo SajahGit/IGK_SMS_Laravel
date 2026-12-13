@@ -46,6 +46,15 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
+        // A Branch Admin must always belong to exactly one branch.
+        static::saving(function (User $user) {
+            if ($user->isBranchAdmin() && $user->branch_id === null) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'branch_id' => 'A Branch Admin must be assigned to a branch.',
+                ]);
+            }
+        });
+
         static::saved(function (User $user) {
             if ($user->relationLoaded('teacher') && $user->teacher) {
                 $user->teacher->touch();
@@ -122,9 +131,18 @@ class User extends Authenticatable
             || in_array(strtolower($this->role), ['super-admin', 'super admin'], true);
     }
 
-    public function isInstitutionAdmin(): bool
+    /** Admin of exactly one branch. Never institution-wide. */
+    public function isBranchAdmin(): bool
     {
         return ! $this->isSuperAdmin()
+            && ($this->hasRole('Branch Admin') || strtolower((string) $this->role) === 'branch admin');
+    }
+
+    public function isInstitutionAdmin(): bool
+    {
+        // Least privilege: a Branch Admin is never also an Institution Admin.
+        return ! $this->isSuperAdmin()
+            && ! $this->isBranchAdmin()
             && ($this->hasRole('Institution Admin')
                 || in_array(strtolower($this->role), ['admin', 'institution admin'], true));
     }
@@ -135,7 +153,21 @@ class User extends Authenticatable
             return false;
         }
 
-        return $this->isSuperAdmin() || $this->isInstitutionAdmin();
+        return $this->isSuperAdmin() || $this->isInstitutionAdmin() || $this->isBranchAdmin();
+    }
+
+    /** Role names this user may assign to others (blocks privilege escalation). */
+    public function assignableRoleNames(): ?array
+    {
+        if ($this->isSuperAdmin()) {
+            return null; // all roles
+        }
+
+        if ($this->isBranchAdmin()) {
+            return ['Teacher', 'Accountant', 'Registrar', 'Librarian', 'Guardian'];
+        }
+
+        return null;
     }
 
     public function isTeacher(): bool
@@ -169,7 +201,7 @@ class User extends Authenticatable
         return match (strtolower($this->role)) {
             'admin' => 'admin.dashboard',
             'super-admin' => 'admin.dashboard',
-            'institution admin', 'super admin' => 'admin.dashboard',
+            'institution admin', 'super admin', 'branch admin' => 'admin.dashboard',
             'teacher' => 'teacher.dashboard',
             'accountant' => 'accountant.dashboard',
             'registrar' => 'registrar.dashboard',

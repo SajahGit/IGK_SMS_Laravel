@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Rules\ValidInternationalPhone;
 use App\Rules\ValidPersonName;
 use App\Support\AuditLogger;
+use App\Support\BranchContext;
 use App\Support\InternationalPhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,7 @@ class GuardianController extends Controller
                 'email' => $data['email'],
                 'password' => $data['password'],
                 'role' => 'parent',
+                'branch_id' => BranchContext::branchAdminId() ?? BranchContext::activeBranchId(),
                 'must_change_password' => true,
             ]);
             if (Role::where('name', 'Guardian')->exists()) {

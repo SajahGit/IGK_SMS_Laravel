@@ -45,5 +45,8 @@ return [
     'demo_emails' => [
         'superadmin@school.test',
         'admin@school.test',
+        'branchadmin@school.test',
+        'branchadmin.kan@school.test',
+        'branchadmin.gal@school.test',
     ],
 ];

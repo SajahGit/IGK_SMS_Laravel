@@ -186,6 +186,15 @@
                     <span class="demo-chip" data-email="admin@school.test" data-password="password">
                         <i class="bi bi-shield-check text-primary"></i>Institution Admin
                     </span>
+                    <span class="demo-chip" data-email="branchadmin@school.test" data-password="password">
+                        <i class="bi bi-building-lock text-info"></i>Branch Admin (Main)
+                    </span>
+                    <span class="demo-chip" data-email="branchadmin.kan@school.test" data-password="password">
+                        <i class="bi bi-building-lock text-info"></i>Branch Admin (Kandy)
+                    </span>
+                    <span class="demo-chip" data-email="branchadmin.gal@school.test" data-password="password">
+                        <i class="bi bi-building-lock text-info"></i>Branch Admin (Galle)
+                    </span>
                     <span class="demo-chip" data-email="registrar@school.test" data-password="password">
                         <i class="bi bi-person-badge text-info"></i>Registrar
                     </span>

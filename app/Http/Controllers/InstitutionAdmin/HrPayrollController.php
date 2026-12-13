@@ -67,7 +67,7 @@ class HrPayrollController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        $branches = Branch::withoutGlobalScopes()->where('is_active', true)->orderBy('name')->get();
+        $branches = Branch::query()->where('is_active', true)->orderBy('name')->get();
         $departments = Department::orderBy('name')->get();
         $categories = EmployeeSyncService::CATEGORIES;
 
@@ -337,7 +337,9 @@ class HrPayrollController extends Controller
     {
         $employeesWithUsers = Employee::query()->pluck('user_id')->filter();
         $teachersWithIds = Employee::query()->pluck('teacher_id')->filter();
+        $branchAdminId = \App\Support\BranchContext::branchAdminId();
         $users = User::query()->whereIn('role', ['teacher', 'registrar', 'accountant', 'librarian', 'staff'])
+            ->when($branchAdminId !== null, fn ($query) => $query->where('branch_id', $branchAdminId))
             ->where(function ($query) use ($employeesWithUsers, $employee) {
                 $query->whereNotIn('id', $employeesWithUsers)
                     ->when($employee?->user_id, fn ($nested, $id) => $nested->orWhere('users.id', $id));

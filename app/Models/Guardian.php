@@ -16,6 +16,22 @@ class Guardian extends Model
 
     protected $fillable = ['user_id', 'phone', 'nationality'];
 
+    protected static function booted(): void
+    {
+        static::addGlobalScope('branch-admin', function (Builder $query): void {
+            $branchId = BranchContext::branchAdminId();
+            if ($branchId === null) {
+                return;
+            }
+
+            $query->where(function (Builder $scoped) use ($branchId): void {
+                $scoped->whereHas('user', fn (Builder $u) => $u->where('branch_id', $branchId))
+                    ->orWhereHas('students')
+                    ->orWhereHas('primaryStudents');
+            });
+        });
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

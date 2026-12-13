@@ -23,9 +23,10 @@ class AccountingReportController extends Controller
             'currency' => ['nullable', 'string', 'size:3', Rule::in(config('school.currencies', ['LKR']))],
         ])['currency'] ?? config('school.default_currency', 'LKR');
         abort_if($from > $to, 422, 'Start date must be on or before end date.');
-        $branchId = $request->user()->isAccountant()
+        $branchAdminId = BranchContext::branchAdminId($request->user());
+        $branchId = $branchAdminId ?? ($request->user()->isAccountant()
             ? BranchContext::activeBranchId($request->user())
-            : ($request->filled('branch_id') ? $request->integer('branch_id') : null);
+            : ($request->filled('branch_id') ? $request->integer('branch_id') : null));
 
         $accounts = Account::query()->whereIn('type', ['income', 'expense'])->orderBy('code')->get();
         $rows = $accounts->map(function (Account $account) use ($from, $to, $currency, $branchId) {
@@ -61,7 +62,8 @@ class AccountingReportController extends Controller
         $currency = $request->validate([
             'currency' => ['nullable', 'string', 'size:3', Rule::in(config('school.currencies', ['LKR']))],
         ])['currency'] ?? config('school.default_currency', 'LKR');
-        $branchId = $request->user()->isAccountant() ? BranchContext::activeBranchId($request->user()) : null;
+        $branchId = BranchContext::branchAdminId($request->user())
+            ?? ($request->user()->isAccountant() ? BranchContext::activeBranchId($request->user()) : null);
         $rows = Account::orderBy('code')->get()->map(function (Account $account) use ($to, $currency, $branchId) {
             $q = JournalLine::where('account_id', $account->id)
                 ->whereHas('entry', fn ($e) => $e->where('status', 'posted')
@@ -90,7 +92,8 @@ class AccountingReportController extends Controller
         $currency = $request->validate([
             'currency' => ['nullable', 'string', 'size:3', Rule::in(config('school.currencies', ['LKR']))],
         ])['currency'] ?? config('school.default_currency', 'LKR');
-        $branchId = $request->user()->isAccountant() ? BranchContext::activeBranchId($request->user()) : null;
+        $branchId = BranchContext::branchAdminId($request->user())
+            ?? ($request->user()->isAccountant() ? BranchContext::activeBranchId($request->user()) : null);
         $accounts = Account::orderBy('code')->get();
         $account = $request->filled('account_id') ? Account::find($request->integer('account_id')) : null;
         $lines = collect();
@@ -118,6 +121,7 @@ class AccountingReportController extends Controller
 
     public function branchSummary(): View
     {
+        abort_if(auth()->user()?->isBranchAdmin(), 403, 'Institution-wide report.');
         $rows = Branch::orderByDesc('is_main')->orderBy('name')->get()->map(fn (Branch $b) => [
             'branch' => $b,
             'students' => DB::table('students')->where('branch_id', $b->id)->count(),

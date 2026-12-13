@@ -36,6 +36,7 @@ class RoleLoginVerificationTest extends TestCase
             'Student',
             'Guardian',
             'Librarian',
+            'Branch Admin',
         ];
 
         foreach ($expectedRoles as $roleName) {
@@ -43,7 +44,7 @@ class RoleLoginVerificationTest extends TestCase
             $this->assertTrue(Role::where('name', $roleName)->exists());
         }
 
-        $this->assertCount(8, Role::all());
+        $this->assertCount(9, Role::all()); // 8 SOP roles + Branch Admin
     }
 
     #[Test]

@@ -77,7 +77,15 @@
         function syncBranchRequired() {
             var selected = Array.from(roleSelect.selectedOptions).map(function (o) { return o.value; });
             var isGlobalAdmin = selected.includes('Super Admin') || selected.includes('Institution Admin');
+            var isBranchAdmin = selected.includes('Branch Admin');
+            var blank = branchSelect.querySelector('option[value=""]');
+            var real = Array.from(branchSelect.options).filter(function (o) { return o.value !== ''; });
             branchSelect.required = hasBranches && !isGlobalAdmin;
+            // A Branch Admin always belongs to exactly one branch: no "Global" choice.
+            if (blank) { blank.hidden = isBranchAdmin; blank.disabled = isBranchAdmin; }
+            if (isBranchAdmin && branchSelect.value === '' && real.length) { branchSelect.value = real[0].value; }
+            // Actors limited to a single branch (Branch Admin) get it pre-selected.
+            if (real.length === 1 && branchSelect.value === '') { branchSelect.value = real[0].value; }
         }
 
         roleSelect.addEventListener('change', syncBranchRequired);

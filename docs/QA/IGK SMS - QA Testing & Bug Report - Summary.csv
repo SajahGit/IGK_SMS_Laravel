@@ -9,3 +9,4 @@ Critical / High Bugs,0,No critical or high bugs remain
 
 Learning Materials,6,6,0,0,LearningMaterialsModuleTest (96 assertions; mandatory 1.0x full viewing + 5 MB chunked upload + bulk Video/PDF access)
 Notifications,1,1,0,0,NotificationViewTest (detail view + host-independent role-aware links)
+Branch Isolation,1,1,0,0,BranchAdminIsolationTest (fail-closed BranchAdminScope + BranchAwarePresenceVerifier IDOR protection + DenyBranchAdmin/SuperAdminOnly middleware)

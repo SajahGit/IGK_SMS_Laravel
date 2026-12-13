@@ -13,6 +13,14 @@ class BranchContext
         return Branch::withoutGlobalScope('assigned-branch')->where('is_active', true)->exists();
     }
 
+    /** Branch id when the user is a Branch Admin, otherwise null (use to hard-scope bypassed queries). */
+    public static function branchAdminId(?User $user = null): ?int
+    {
+        $user ??= Auth::user();
+
+        return $user && $user->isBranchAdmin() ? (int) $user->branch_id : null;
+    }
+
     public static function isGlobalAdmin(?User $user): bool
     {
         return $user !== null && ($user->isSuperAdmin() || $user->isInstitutionAdmin());

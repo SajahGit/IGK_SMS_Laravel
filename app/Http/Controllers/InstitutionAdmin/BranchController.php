@@ -18,8 +18,15 @@ class BranchController extends Controller
     public function index(): View
     {
         $branches = Branch::withoutGlobalScope('assigned-branch')->orderByDesc('updated_at')->latest('id')->paginate(10)->withQueryString();
+        $branchAdmins = \App\Models\User::query()
+            ->whereIn('branch_id', $branches->pluck('id'))
+            ->where('is_active', true)
+            ->where(fn ($q) => $q->whereRaw("lower(role) = 'branch admin'")->orWhereHas('roles', fn ($r) => $r->where('name', 'Branch Admin')))
+            ->orderBy('name')
+            ->get()
+            ->groupBy('branch_id');
 
-        return view('Branches.BranchesIndex', compact('branches'));
+        return view('Branches.BranchesIndex', compact('branches', 'branchAdmins'));
     }
 
     public function switchContext(Request $request): RedirectResponse

@@ -31,8 +31,15 @@ class EmployeeSyncService
             ->first();
 
         if ($existing) {
+            $updates = [];
             if (! $existing->teacher_id) {
-                $existing->forceFill(['teacher_id' => $teacher->id])->save();
+                $updates['teacher_id'] = $teacher->id;
+            }
+            if (! $existing->branch_id && ($teacher->branch_id || $teacher->user?->branch_id)) {
+                $updates['branch_id'] = $teacher->branch_id ?? $teacher->user?->branch_id;
+            }
+            if ($updates !== []) {
+                $existing->forceFill($updates)->save();
             }
 
             return $existing;
@@ -74,6 +81,10 @@ class EmployeeSyncService
 
         $existing = Employee::withoutGlobalScopes()->where('user_id', $user->id)->first();
         if ($existing) {
+            if ($user->branch_id !== null && (int) $existing->branch_id !== (int) $user->branch_id) {
+                $existing->forceFill(['branch_id' => $user->branch_id])->save();
+            }
+
             return $existing;
         }
 

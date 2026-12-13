@@ -19,7 +19,7 @@ class DashboardController extends Controller
             'classCount' => SchoolClass::count(),
             'academicYear' => AcademicYear::where('is_current', true)->first(),
             'term' => Term::where('is_current', true)->first(),
-            'pendingExams' => Exam::where('is_published', false)->count(),
+            'pendingExams' => Exam::where('is_published', false)->whereIn('class_id', SchoolClass::query()->select('classes.id'))->count(),
             'latestStudents' => Student::with(['user', 'class'])->latest()->take(5)->get(),
         ]);
     }

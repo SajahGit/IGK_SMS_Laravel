@@ -36,7 +36,8 @@ class StoreUserRequest extends FormRequest
                 'distinct',
                 'exists:roles,name',
                 Rule::notIn(['Student']),
-                ...($this->user()->isSuperAdmin() ? [] : [Rule::notIn(['Super Admin'])]),
+                ...($this->user()->isSuperAdmin() ? [] : [Rule::notIn(['Super Admin', 'Branch Admin'])]),
+                ...($this->user()->assignableRoleNames() !== null ? [Rule::in($this->user()->assignableRoleNames())] : []),
             ],
             'branch_id' => [
                 'nullable',
@@ -73,6 +74,9 @@ class StoreUserRequest extends FormRequest
     private function requiresBranchAssignment(): bool
     {
         $roles = $this->input('roles', []);
+        if (in_array('Branch Admin', $roles, true)) {
+            return true;
+        }
         if (array_intersect($roles, ['Super Admin', 'Institution Admin']) !== []) {
             return false;
         }

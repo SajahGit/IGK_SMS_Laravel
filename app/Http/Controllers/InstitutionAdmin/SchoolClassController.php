@@ -99,7 +99,7 @@ class SchoolClassController extends Controller
         return [
             'programs' => Program::orderBy('name')->get(),
             'academicYears' => AcademicYear::orderByDesc('start_date')->get(),
-            'branches' => Branch::withoutGlobalScope('assigned-branch')->where('is_active', true)->orderBy('name')->get(),
+            'branches' => Branch::query()->where('is_active', true)->orderBy('name')->get(),
         ];
     }
 }
